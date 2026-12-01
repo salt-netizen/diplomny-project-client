@@ -23,13 +23,16 @@ export function AuthProvider({ children }) {
     setUser(res.data.user);
     return res.data.user;
   };
-
+  const register = async (data) => {
+    const res = await api.post('/auth/register', data);
+    return res.data;
+  };
   const logout = () => {
     removeToken();
     setUser(null);
   };
 
-  const value = { user, loading, isAuth: Boolean(user), login, logout };
+  const value = { user, loading, isAuth: Boolean(user), login, register, logout };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
