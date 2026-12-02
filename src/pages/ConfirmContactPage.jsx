@@ -1,0 +1,92 @@
+import { useEffect, useState } from 'react';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
+import CodeInput from '../components/auth/CodeInput.jsx';
+import { useAuth } from '../context/AuthContext.jsx';
+import { getServerError } from '../api/errors.js';
+import styles from '../components/auth/AuthForm.module.css';
+
+const RESEND_SECONDS = 30;
+
+export default function ConfirmContactPage() {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const { confirmContact, resendCode } = useAuth();
+  const contact = location.state?.contact;
+
+  const [code, setCode] = useState('');
+  const [seconds, setSeconds] = useState(RESEND_SECONDS);
+  const [error, setError] = useState('');
+  const [sending, setSending] = useState(false);
+
+  useEffect(() => {
+    if (seconds === 0) return;
+    const timer = setTimeout(() => setSeconds((value) => value - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [seconds]);
+
+  if (!contact) {
+    return <Navigate to="/register" replace />;
+  }
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    if (!/^\d{6}$/.test(code)) {
+      setError('Введіть усі 6 цифр коду');
+      return;
+    }
+    setError('');
+    setSending(true);
+    try {
+      await confirmContact(contact, code);
+      navigate('/register/success', { replace: true });
+    } catch (err) {
+      setError(getServerError(err, 'Невірний код'));
+    } finally {
+      setSending(false);
+    }
+  };
+
+  const handleResend = async () => {
+    setError('');
+    try {
+      await resendCode(contact);
+      setSeconds(RESEND_SECONDS);
+    } catch (err) {
+      setError(getServerError(err, 'Не вдалося надіслати код'));
+    }
+  };
+
+  return (
+    <div className={styles.card}>
+      <h1 className={styles.title}>Підтвердження контакту</h1>
+      <p className={styles.subtitle}>Ми надіслали 6-значний код на {contact}</p>
+
+      <form className={styles.form} onSubmit={handleSubmit} noValidate>
+        <CodeInput value={code} onChange={setCode} hasError={Boolean(error)} />
+
+        <p className={styles.hint}>Введіть код із 6 цифр. Код дійсний протягом 10 хвилин</p>
+
+        <button
+          type="button"
+          className={styles.resend}
+          onClick={handleResend}
+          disabled={seconds > 0}
+        >
+          {seconds > 0
+            ? `Надіслати код повторно через 00:${String(seconds).padStart(2, '0')}`
+            : 'Надіслати код повторно'}
+        </button>
+
+        {error && <p className={styles.serverError}>{error}</p>}
+
+        <button type="submit" className={styles.submit} disabled={sending}>
+          {sending ? 'Зачекайте...' : 'Підтвердити'}
+        </button>
+      </form>
+
+      <Link to="/register" className={styles.mutedLink}>
+        Змінити номер або email
+      </Link>
+    </div>
+  );
+}
