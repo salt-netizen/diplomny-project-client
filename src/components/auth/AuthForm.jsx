@@ -2,17 +2,26 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
+import { getServerError } from '../../api/errors.js';
 import styles from './AuthForm.module.css';
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const phonePattern = /^\+380\d{9}$/;
 const passwordPattern = /^(?=.*[a-zа-яіїєґ])(?=.*[A-ZА-ЯІЇЄҐ])(?=.*\d).{8,}$/;
 
-function getServerError(error, fallback) {
-  if (!error.response || error.response.status >= 500) {
-    return 'Сервер недоступний, спробуйте пізніше';
-  }
-  return error.response.data?.message || fallback;
+function normalizeContact(value) {
+  const text = value.trim();
+  if (emailPattern.test(text)) return text.toLowerCase();
+  return text.replace(/[\s()-]/g, '');
+}
+
+function validateContact(value) {
+  const contact = normalizeContact(value);
+  return (
+    emailPattern.test(contact) ||
+    phonePattern.test(contact) ||
+    'Введіть номер у форматі +380 або email'
+  );
 }
 
 export default function AuthForm({ mode }) {
@@ -20,182 +29,98 @@ export default function AuthForm({ mode }) {
   const { login, register: registerUser } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-
-  const [showPassword, setShowPassword] = useState(false);
   const [serverError, setServerError] = useState('');
-  const [registered, setRegistered] = useState(false);
 
   const {
     register,
     handleSubmit,
     watch,
     formState: { errors, isSubmitting },
-  } = useForm({
-    mode: 'onTouched',
-    defaultValues: { accountType: 'client' },
-  });
+  } = useForm({ mode: 'onTouched' });
 
   const onSubmit = async (data) => {
     setServerError('');
+    const contact = normalizeContact(data.contact);
     try {
       if (isLogin) {
-        await login(data.email, data.password, data.rememberMe);
+        await login(contact, data.password, data.rememberMe);
         navigate(location.state?.from?.pathname || '/', { replace: true });
       } else {
-        await registerUser({
-          accountType: data.accountType,
-          firstName: data.firstName,
-          lastName: data.lastName,
-          email: data.email,
-          phone: data.phone,
-          password: data.password,
-        });
-        setRegistered(true);
+        await registerUser(contact, data.password);
+        navigate('/register/confirm', { state: { contact } });
       }
     } catch (error) {
       setServerError(
-        getServerError(error, isLogin ? 'Невірний email або пароль' : 'Не вдалося зареєструватися'),
+        getServerError(
+          error,
+          isLogin ? 'Невірний номер, email або пароль' : 'Не вдалося зареєструватися',
+        ),
       );
     }
   };
 
-  if (registered) {
-    return (
-      <div className={styles.card}>
-        <h1 className={styles.title}>Перевірте пошту</h1>
-        <p className={styles.text}>
-          Ми надіслали лист для підтвердження email. Після підтвердження ви зможете увійти
-        </p>
-        <Link to="/login" className={styles.submit}>
-          Увійти
-        </Link>
-      </div>
-    );
-  }
-
   return (
     <div className={styles.card}>
-      <div className={styles.tabs}>
-        <Link to="/login" className={isLogin ? styles.tabActive : styles.tab}>
-          Вхід
-        </Link>
-        <Link to="/register" className={isLogin ? styles.tab : styles.tabActive}>
-          Реєстрація
-        </Link>
-      </div>
-
-      <h1 className={styles.title}>{isLogin ? 'Вхід в акаунт' : 'Створення акаунта'}</h1>
+      <h1 className={styles.title}>{isLogin ? 'Вхід до акаунта' : 'Створіть акаунт'}</h1>
+      <p className={styles.subtitle}>
+        {isLogin
+          ? 'Увійдіть, щоб переглядати бронювання та збережені помешкання'
+          : 'Зареєструйтеся, щоб бронювати житло та зберігати обране'}
+      </p>
 
       <form className={styles.form} onSubmit={handleSubmit(onSubmit)} noValidate>
-        {!isLogin && (
-          <>
-            <div className={styles.accountType}>
-              <label className={styles.radio}>
-                <input type="radio" value="client" {...register('accountType')} />Я мандрівник
-              </label>
-              <label className={styles.radio}>
-                <input type="radio" value="owner" {...register('accountType')} />Я здаю житло
-              </label>
-            </div>
-
-            <div className={styles.row}>
-              <div className={styles.field}>
-                <label htmlFor="firstName">Ім'я</label>
-                <input
-                  id="firstName"
-                  className={errors.firstName ? styles.inputError : styles.input}
-                  {...register('firstName', {
-                    required: "Вкажіть ім'я",
-                    minLength: { value: 2, message: 'Мінімум 2 символи' },
-                  })}
-                />
-                {errors.firstName && <p className={styles.error}>{errors.firstName.message}</p>}
-              </div>
-
-              <div className={styles.field}>
-                <label htmlFor="lastName">Прізвище</label>
-                <input
-                  id="lastName"
-                  className={errors.lastName ? styles.inputError : styles.input}
-                  {...register('lastName', {
-                    required: 'Вкажіть прізвище',
-                    minLength: { value: 2, message: 'Мінімум 2 символи' },
-                  })}
-                />
-                {errors.lastName && <p className={styles.error}>{errors.lastName.message}</p>}
-              </div>
-            </div>
-          </>
-        )}
-
         <div className={styles.field}>
-          <label htmlFor="email">Email</label>
+          <label htmlFor="contact" className={styles.label}>
+            Номер телефону або електронна пошта
+          </label>
           <input
-            id="email"
-            type="email"
-            autoComplete="email"
-            className={errors.email ? styles.inputError : styles.input}
-            {...register('email', {
-              required: 'Вкажіть email',
-              pattern: { value: emailPattern, message: 'Невірний формат email' },
+            id="contact"
+            autoComplete="username"
+            placeholder={
+              isLogin ? '+380 XX XXX XX XX або name@email.com' : 'Введіть номер телефону або email'
+            }
+            className={errors.contact ? styles.inputError : styles.input}
+            {...register('contact', {
+              required: 'Вкажіть номер телефону або email',
+              validate: validateContact,
             })}
           />
-          {errors.email && <p className={styles.error}>{errors.email.message}</p>}
+          {errors.contact && <p className={styles.error}>{errors.contact.message}</p>}
         </div>
 
-        {!isLogin && (
-          <div className={styles.field}>
-            <label htmlFor="phone">Телефон</label>
-            <input
-              id="phone"
-              type="tel"
-              placeholder="+380XXXXXXXXX"
-              className={errors.phone ? styles.inputError : styles.input}
-              {...register('phone', {
-                required: 'Вкажіть телефон',
-                pattern: { value: phonePattern, message: 'Формат: +380 і 9 цифр' },
-              })}
-            />
-            {errors.phone && <p className={styles.error}>{errors.phone.message}</p>}
-          </div>
-        )}
-
         <div className={styles.field}>
-          <label htmlFor="password">Пароль</label>
-          <div className={styles.passwordWrap}>
-            <input
-              id="password"
-              type={showPassword ? 'text' : 'password'}
-              autoComplete={isLogin ? 'current-password' : 'new-password'}
-              className={errors.password ? styles.inputError : styles.input}
-              {...register('password', {
-                required: 'Вкажіть пароль',
-                pattern: isLogin
-                  ? undefined
-                  : {
-                      value: passwordPattern,
-                      message: 'Мінімум 8 символів, велика і мала літера та цифра',
-                    },
-              })}
-            />
-            <button
-              type="button"
-              className={styles.showButton}
-              onClick={() => setShowPassword((value) => !value)}
-            >
-              {showPassword ? 'Сховати' : 'Показати'}
-            </button>
-          </div>
+          <label htmlFor="password" className={styles.label}>
+            Пароль
+          </label>
+          <input
+            id="password"
+            type="password"
+            autoComplete={isLogin ? 'current-password' : 'new-password'}
+            placeholder={isLogin ? 'Введіть пароль' : 'Створіть пароль'}
+            className={errors.password ? styles.inputError : styles.input}
+            {...register('password', {
+              required: 'Вкажіть пароль',
+              pattern: isLogin
+                ? undefined
+                : {
+                    value: passwordPattern,
+                    message: 'Мінімум 8 символів, велика і мала літера та цифра',
+                  },
+            })}
+          />
           {errors.password && <p className={styles.error}>{errors.password.message}</p>}
         </div>
 
         {!isLogin && (
           <div className={styles.field}>
-            <label htmlFor="confirmPassword">Повторіть пароль</label>
+            <label htmlFor="confirmPassword" className={styles.label}>
+              Підтвердження пароля
+            </label>
             <input
               id="confirmPassword"
-              type={showPassword ? 'text' : 'password'}
+              type="password"
               autoComplete="new-password"
+              placeholder="Повторіть пароль"
               className={errors.confirmPassword ? styles.inputError : styles.input}
               {...register('confirmPassword', {
                 required: 'Повторіть пароль',
@@ -214,7 +139,9 @@ export default function AuthForm({ mode }) {
               <input type="checkbox" {...register('rememberMe')} />
               Запам'ятати мене
             </label>
-            <Link to="/forgot-password">Забули пароль?</Link>
+            <Link to="/forgot-password" className={styles.link}>
+              Забули пароль?
+            </Link>
           </div>
         ) : (
           <div className={styles.field}>
@@ -223,7 +150,10 @@ export default function AuthForm({ mode }) {
                 type="checkbox"
                 {...register('terms', { required: 'Потрібна згода з умовами' })}
               />
-              Я погоджуюсь з <Link to="/terms">умовами використання</Link>
+              <span>
+                Погоджуюся з <Link to="/terms">Умовами користування</Link> та{' '}
+                <Link to="/privacy">Політикою конфіденційності</Link>
+              </span>
             </label>
             {errors.terms && <p className={styles.error}>{errors.terms.message}</p>}
           </div>
@@ -232,9 +162,14 @@ export default function AuthForm({ mode }) {
         {serverError && <p className={styles.serverError}>{serverError}</p>}
 
         <button type="submit" className={styles.submit} disabled={isSubmitting}>
-          {isSubmitting ? 'Зачекайте...' : isLogin ? 'Увійти' : 'Зареєструватися'}
+          {isSubmitting ? 'Зачекайте...' : isLogin ? 'Увійти' : 'Продовжити'}
         </button>
       </form>
+
+      <p className={styles.switch}>
+        {isLogin ? 'Ще не маєте акаунта?' : 'Вже маєте акаунт?'}{' '}
+        <Link to={isLogin ? '/register' : '/login'}>{isLogin ? 'Зареєструватися' : 'Увійти'}</Link>
+      </p>
     </div>
   );
 }
