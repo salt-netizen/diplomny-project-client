@@ -1,67 +1,99 @@
 import { useState } from 'react';
-import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
 import styles from './Header.module.css';
 
+const links = [
+  { to: '/search?type=property', label: 'Житло' },
+  { to: '/search?type=tour', label: 'Напрями' },
+  { to: '/account/bookings', label: 'Мої бронювання' },
+];
+
 export default function Header() {
-  const { user, isAuth, logout } = useAuth();
+  const { isAuth, logout } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
   const navigate = useNavigate();
 
+  const closeMenu = () => setMenuOpen(false);
+
   const handleLogout = () => {
     logout();
-    setMenuOpen(false);
+    closeMenu();
     navigate('/');
   };
 
-  const closeMenu = () => setMenuOpen(false);
-
   return (
     <header className={styles.header}>
-      <div className={`container ${styles.inner}`}>
-        <Link to="/" className={styles.logo} onClick={closeMenu}>
-          Booking
-        </Link>
+      <Link to="/" className={styles.logo} onClick={closeMenu}>
+        MERYDIAN
+      </Link>
 
-        <button
-          type="button"
-          className={styles.burger}
-          aria-label="Меню"
-          aria-expanded={menuOpen}
-          onClick={() => setMenuOpen((open) => !open)}
+      <button
+        type="button"
+        className={styles.burger}
+        aria-label="Меню"
+        aria-expanded={menuOpen}
+        onClick={() => setMenuOpen((open) => !open)}
+      >
+        <svg
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
         >
-          ☰
-        </button>
+          {menuOpen ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
+        </svg>
+      </button>
 
-        <nav className={`${styles.nav} ${menuOpen ? styles.navOpen : ''}`}>
-          <NavLink to="/search?type=property" onClick={closeMenu}>
-            Житло
-          </NavLink>
-          <NavLink to="/search?type=tour" onClick={closeMenu}>
-            Тури
-          </NavLink>
+      <nav className={`${styles.menu} ${menuOpen ? styles.menuOpen : ''}`}>
+        <div className={styles.links}>
+          {links.map((link) => (
+            <Link key={link.label} to={link.to} onClick={closeMenu}>
+              {link.label}
+            </Link>
+          ))}
+        </div>
 
+        <div className={styles.right}>
+          <Link to="/help" className={styles.help} onClick={closeMenu}>
+            Довідка
+          </Link>
+          <Link to="/account" className={styles.cabinet} onClick={closeMenu}>
+            Кабінет
+          </Link>
+          <Link
+            to={isAuth ? '/account/profile' : '/login'}
+            className={styles.icon}
+            aria-label={isAuth ? 'Профіль' : 'Увійти'}
+            onClick={closeMenu}
+          >
+            <svg
+              width="26"
+              height="26"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+            >
+              <circle cx="12" cy="8" r="4" />
+              <path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" />
+            </svg>
+          </Link>
           {isAuth ? (
-            <>
-              <NavLink to="/account" onClick={closeMenu}>
-                {user?.firstName || 'Мій кабінет'}
-              </NavLink>
-              <button type="button" className={styles.linkButton} onClick={handleLogout}>
-                Вийти
-              </button>
-            </>
+            <button type="button" className={styles.mobileItem} onClick={handleLogout}>
+              Вийти
+            </button>
           ) : (
-            <>
-              <NavLink to="/login" onClick={closeMenu}>
-                Увійти
-              </NavLink>
-              <NavLink to="/register" className={styles.primary} onClick={closeMenu}>
-                Зареєструватися
-              </NavLink>
-            </>
+            <Link to="/login" className={styles.mobileItem} onClick={closeMenu}>
+              Увійти
+            </Link>
           )}
-        </nav>
-      </div>
+        </div>
+      </nav>
     </header>
   );
 }

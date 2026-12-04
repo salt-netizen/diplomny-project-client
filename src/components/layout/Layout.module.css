@@ -2,9 +2,16 @@
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+  background: var(--color-page);
 }
 
 .main {
   flex: 1;
-  padding: var(--space-6) 0;
+  padding: 56px 0;
+}
+
+@media (max-width: 767px) {
+  .main {
+    padding: 32px 0;
+  }
 }
