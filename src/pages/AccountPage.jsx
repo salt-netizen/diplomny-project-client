@@ -1,8 +1,11 @@
+import { useAuth } from '../context/AuthContext.jsx';
+import GuestCabinet from './account/GuestCabinet.jsx';
+import UserCabinet from './account/UserCabinet.jsx';
+
 export default function AccountPage() {
-  return (
-    <section className="container">
-      <h1>Особистий кабінет</h1>
-      <p>Тут будуть профіль, мої бронювання, обране і звернення до менеджера</p>
-    </section>
-  );
+  const { isAuth, loading } = useAuth();
+
+  if (loading) return <p className="container">Завантаження...</p>;
+
+  return isAuth ? <UserCabinet /> : <GuestCabinet />;
 }

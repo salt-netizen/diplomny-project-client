@@ -1,18 +1,27 @@
 import { Link } from 'react-router-dom';
 import styles from './Footer.module.css';
 
+const links = [
+  { to: '/about', label: 'Про компанію' },
+  { to: '/help', label: 'Допомога' },
+  { to: '/contacts', label: 'Контакти' },
+  { to: '/terms', label: 'Умови користування' },
+];
+
 export default function Footer() {
   return (
     <footer className={styles.footer}>
-      <div className={`container ${styles.inner}`}>
-        <nav className={styles.links}>
-          <Link to="/about">Про компанію</Link>
-          <Link to="/contacts">Контакти</Link>
-          <Link to="/faq">FAQ</Link>
-          <Link to="/terms">Умови використання</Link>
-        </nav>
-        <p className={styles.copy}>© {new Date().getFullYear()} Booking</p>
-      </div>
+      <Link to="/" className={styles.logo}>
+        MERYDIAN
+      </Link>
+
+      <nav className={styles.links}>
+        {links.map((link) => (
+          <Link key={link.to} to={link.to}>
+            {link.label}
+          </Link>
+        ))}
+      </nav>
     </footer>
   );
 }

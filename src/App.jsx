@@ -36,10 +36,11 @@ export default function App() {
         <Route path="/property/:id" element={<PropertyPage />} />
         <Route path="/tour/:id" element={<TourPage />} />
 
+      <Route path="/account" element={<AccountPage />} />
         <Route element={<ProtectedRoute />}>
-          <Route path="/booking/:type/:id" element={<BookingPage />} />
-          <Route path="/account" element={<AccountPage />} />
-        </Route>
+        <Route path="/booking/:type/:id" element={<BookingPage />} />
+        <Route path="/account/:section" element={<AccountPage />} />
+      </Route>
 
         <Route path="*" element={<NotFoundPage />} />
       </Route>

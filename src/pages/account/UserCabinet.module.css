@@ -1,0 +1,143 @@
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px;
+}
+
+.booking {
+  display: flex;
+  align-items: flex-start;
+  gap: 30px;
+  padding-bottom: 56px;
+}
+
+.photo {
+  display: flex;
+  flex: 0 0 285px;
+  align-items: center;
+  justify-content: center;
+  height: 210px;
+  border-radius: 10px;
+  background: var(--color-soft);
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+}
+
+.bookingTitle {
+  margin: 14px 0 12px;
+  font-size: 1.375rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.bookingInfo {
+  margin: 0 0 18px;
+  color: var(--color-text-muted);
+}
+
+.status {
+  margin: 0 0 26px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  min-width: 270px;
+  height: 50px;
+  padding: 0 24px;
+  border-radius: 8px;
+  background: var(--color-dark);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--color-on-primary);
+}
+
+.button:hover {
+  background: var(--color-dark-hover);
+}
+
+.bookingRows {
+  display: none;
+}
+
+.saved {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  padding-bottom: 24px;
+}
+
+.place {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 145px;
+  padding: 24px 16px 22px;
+  border-radius: 10px;
+  background: var(--color-soft);
+  color: var(--color-text);
+}
+
+.placeTitle {
+  font-weight: 600;
+}
+
+.placeLink {
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+}
+
+.place:hover .placeLink {
+  color: var(--color-text);
+}
+
+.mobilePanel {
+  display: none;
+}
+
+.empty {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+@media (max-width: 1024px) {
+  .stats {
+    gap: 16px;
+  }
+
+  .booking {
+    gap: 20px;
+  }
+
+  .photo {
+    flex-basis: 200px;
+  }
+
+  .button {
+    min-width: 0;
+  }
+}
+
+@media (max-width: 767px) {
+  .stats {
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  .stats > :last-child {
+    grid-column: span 2;
+  }
+
+  .booking,
+  .desktopPanel {
+    display: none;
+  }
+
+  .bookingRows,
+  .mobilePanel {
+    display: block;
+  }
+}
