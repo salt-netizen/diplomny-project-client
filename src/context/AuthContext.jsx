@@ -16,7 +16,7 @@ export function AuthProvider({ children }) {
       .catch(() => removeToken())
       .finally(() => setLoading(false));
   }, []);
-  
+
   const saveSession = (data) => {
     if (data?.token) {
       setToken(data.token);
@@ -40,11 +40,21 @@ export function AuthProvider({ children }) {
     saveSession(res.data);
     return res.data;
   };
-  
+
   const resendCode = async (contact) => {
     await api.post('/auth/resend-code', { contact });
   };
-   
+
+  const forgotPassword = async (contact) => {
+    const res = await api.post('/auth/forgot-password', { contact });
+    return res.data;
+  };
+
+  const resetPassword = async (contact, code, newPassword) => {
+    const res = await api.post('/auth/reset-password', { contact, code, newPassword });
+    return res.data;
+  };
+
   const logout = () => {
     removeToken();
     setUser(null);
@@ -54,10 +64,12 @@ export function AuthProvider({ children }) {
     user,
     loading,
     isAuth: Boolean(user),
-    login, 
+    login,
     register,
     confirmContact,
     resendCode,
+    forgotPassword,
+    resetPassword,
     logout,
   };
 
