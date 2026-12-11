@@ -16,6 +16,9 @@ import ForgotPasswordPage from './pages/ForgotPasswordPage.jsx';
 import ResetPasswordPage from './pages/ResetPasswordPage.jsx';
 import BookingPage from './pages/BookingPage.jsx';
 import AccountPage from './pages/AccountPage.jsx';
+import OwnerCabinet from './pages/account/OwnerCabinet.jsx';
+import ManagerCabinet from './pages/account/ManagerCabinet.jsx';
+import AdminCabinet from './pages/account/AdminCabinet.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
 
 export default function App() {
@@ -36,11 +39,26 @@ export default function App() {
         <Route path="/property/:id" element={<PropertyPage />} />
         <Route path="/tour/:id" element={<TourPage />} />
 
-      <Route path="/account" element={<AccountPage />} />
+        <Route path="/account" element={<AccountPage />} />
         <Route element={<ProtectedRoute />}>
-        <Route path="/booking/:type/:id" element={<BookingPage />} />
-        <Route path="/account/:section" element={<AccountPage />} />
-      </Route>
+          <Route path="/booking/:type/:id" element={<BookingPage />} />
+          <Route path="/account/:section" element={<AccountPage />} />
+        </Route>
+
+        <Route element={<ProtectedRoute allowedRoles={['owner', 'admin']} />}>
+          <Route path="/owner" element={<OwnerCabinet />} />
+          <Route path="/owner/:section" element={<OwnerCabinet />} />
+        </Route>
+
+        <Route element={<ProtectedRoute allowedRoles={['manager', 'admin']} />}>
+          <Route path="/manager" element={<ManagerCabinet />} />
+          <Route path="/manager/:section" element={<ManagerCabinet />} />
+        </Route>
+
+        <Route element={<ProtectedRoute allowedRoles={['admin']} />}>
+          <Route path="/admin" element={<AdminCabinet />} />
+          <Route path="/admin/:section" element={<AdminCabinet />} />
+        </Route>
 
         <Route path="*" element={<NotFoundPage />} />
       </Route>
