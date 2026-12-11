@@ -6,23 +6,7 @@ import { getServerError } from '../../api/errors.js';
 import styles from './AuthForm.module.css';
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const phonePattern = /^\+380\d{9}$/;
 const passwordPattern = /^(?=.*[a-zа-яіїєґ])(?=.*[A-ZА-ЯІЇЄҐ])(?=.*\d).{8,}$/;
-
-function normalizeContact(value) {
-  const text = value.trim();
-  if (emailPattern.test(text)) return text.toLowerCase();
-  return text.replace(/[\s()-]/g, '');
-}
-
-function validateContact(value) {
-  const contact = normalizeContact(value);
-  return (
-    emailPattern.test(contact) ||
-    phonePattern.test(contact) ||
-    'Введіть номер у форматі +380 або email'
-  );
-}
 
 export default function AuthForm({ mode }) {
   const isLogin = mode === 'login';
@@ -40,21 +24,23 @@ export default function AuthForm({ mode }) {
 
   const onSubmit = async (data) => {
     setServerError('');
-    const contact = normalizeContact(data.contact);
+    const email = data.email.trim().toLowerCase();
     try {
       if (isLogin) {
-        await login(contact, data.password, data.rememberMe);
-        navigate(location.state?.from?.pathname || '/', { replace: true });
+        await login(email, data.password);
+        navigate(location.state?.from?.pathname || '/account', { replace: true });
       } else {
-        await registerUser(contact, data.password);
-        navigate('/register/confirm', { state: { contact } });
+        await registerUser({
+          email,
+          password: data.password,
+          firstName: data.firstName.trim(),
+          lastName: data.lastName.trim(),
+        });
+        navigate('/register/success', { replace: true });
       }
     } catch (error) {
       setServerError(
-        getServerError(
-          error,
-          isLogin ? 'Невірний номер, email або пароль' : 'Не вдалося зареєструватися',
-        ),
+        getServerError(error, isLogin ? 'Невірний email або пароль' : 'Не вдалося зареєструватися'),
       );
     }
   };
@@ -69,23 +55,60 @@ export default function AuthForm({ mode }) {
       </p>
 
       <form className={styles.form} onSubmit={handleSubmit(onSubmit)} noValidate>
+        {!isLogin && (
+          <>
+            <div className={styles.field}>
+              <label htmlFor="firstName" className={styles.label}>
+                Ім'я
+              </label>
+              <input
+                id="firstName"
+                autoComplete="given-name"
+                placeholder="Введіть ім'я"
+                className={errors.firstName ? styles.inputError : styles.input}
+                {...register('firstName', {
+                  required: "Вкажіть ім'я",
+                  maxLength: { value: 100, message: 'Не більше 100 символів' },
+                })}
+              />
+              {errors.firstName && <p className={styles.error}>{errors.firstName.message}</p>}
+            </div>
+
+            <div className={styles.field}>
+              <label htmlFor="lastName" className={styles.label}>
+                Прізвище
+              </label>
+              <input
+                id="lastName"
+                autoComplete="family-name"
+                placeholder="Введіть прізвище"
+                className={errors.lastName ? styles.inputError : styles.input}
+                {...register('lastName', {
+                  required: 'Вкажіть прізвище',
+                  maxLength: { value: 100, message: 'Не більше 100 символів' },
+                })}
+              />
+              {errors.lastName && <p className={styles.error}>{errors.lastName.message}</p>}
+            </div>
+          </>
+        )}
+
         <div className={styles.field}>
-          <label htmlFor="contact" className={styles.label}>
-            Номер телефону або електронна пошта
+          <label htmlFor="email" className={styles.label}>
+            Електронна пошта
           </label>
           <input
-            id="contact"
-            autoComplete="username"
-            placeholder={
-              isLogin ? '+380 XX XXX XX XX або name@email.com' : 'Введіть номер телефону або email'
-            }
-            className={errors.contact ? styles.inputError : styles.input}
-            {...register('contact', {
-              required: 'Вкажіть номер телефону або email',
-              validate: validateContact,
+            id="email"
+            type="email"
+            autoComplete="email"
+            placeholder="name@email.com"
+            className={errors.email ? styles.inputError : styles.input}
+            {...register('email', {
+              required: 'Вкажіть email',
+              pattern: { value: emailPattern, message: 'Введіть коректний email' },
             })}
           />
-          {errors.contact && <p className={styles.error}>{errors.contact.message}</p>}
+          {errors.email && <p className={styles.error}>{errors.email.message}</p>}
         </div>
 
         <div className={styles.field}>

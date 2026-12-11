@@ -24,15 +24,16 @@ export function AuthProvider({ children }) {
     }
   };
 
-  const login = async (contact, password, rememberMe) => {
-    const res = await api.post('/auth/login', { contact, password, rememberMe });
+  const login = async (email, password) => {
+    const res = await api.post('/auth/login', { email, password });
     saveSession(res.data);
     return res.data.user;
   };
 
-  const register = async (contact, password) => {
-    const res = await api.post('/auth/register', { contact, password });
-    return res.data;
+  const register = async ({ email, password, firstName, lastName }) => {
+    const res = await api.post('/auth/register', { email, password, firstName, lastName });
+    saveSession(res.data);
+    return res.data.user;
   };
 
   const confirmContact = async (contact, code) => {
