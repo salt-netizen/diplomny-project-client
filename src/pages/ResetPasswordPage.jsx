@@ -10,7 +10,7 @@ const RESEND_SECONDS = 30;
 export default function ResetPasswordPage() {
   const location = useLocation();
   const { resetPassword, forgotPassword } = useAuth();
-  const contact = location.state?.contact;
+  const email = location.state?.email;
 
   const [step, setStep] = useState('code');
   const [code, setCode] = useState('');
@@ -28,7 +28,7 @@ export default function ResetPasswordPage() {
     return () => clearTimeout(timer);
   }, [step, seconds]);
 
-  if (!contact) {
+  if (!email) {
     return <Navigate to="/forgot-password" replace />;
   }
 
@@ -47,7 +47,7 @@ export default function ResetPasswordPage() {
     setCodeError('');
     setServerError('');
     try {
-      await forgotPassword(contact);
+      await forgotPassword(email);
       setSeconds(RESEND_SECONDS);
     } catch (err) {
       setServerError(getServerError(err, 'Не вдалося надіслати код'));
@@ -75,7 +75,7 @@ export default function ResetPasswordPage() {
     setSending(true);
 
     try {
-      await resetPassword(contact, code, password);
+      await resetPassword(email, code, password);
       setStep('success');
     } catch (err) {
       setServerError(getServerError(err, 'Не вдалося змінити пароль'));
@@ -181,6 +181,17 @@ export default function ResetPasswordPage() {
           <button type="submit" className={styles.submit} disabled={sending}>
             {sending ? 'Зачекайте...' : 'Зберегти новий пароль'}
           </button>
+
+          <button
+            type="button"
+            className={styles.resend}
+            onClick={() => {
+              setServerError('');
+              setStep('code');
+            }}
+          >
+            Повернутися до введення коду
+          </button>
         </form>
       </div>
     );
@@ -189,7 +200,7 @@ export default function ResetPasswordPage() {
   return (
     <div className={styles.card}>
       <h1 className={styles.title}>Підтвердження особи</h1>
-      <p className={styles.subtitle}>Ми надіслали код відновлення на {contact}.</p>
+      <p className={styles.subtitle}>Ми надіслали код відновлення на {email}.</p>
 
       <form className={styles.form} onSubmit={handleCodeSubmit} noValidate>
         <CodeInput
@@ -201,7 +212,7 @@ export default function ResetPasswordPage() {
           hasError={Boolean(codeError || serverError)}
         />
 
-        <p className={styles.hint}>Введіть код із 6 цифр. Код дійсний протягом 10 хвилин.</p>
+        <p className={styles.hint}>Введіть код із 6 цифр. Код дійсний протягом 15 хвилин.</p>
 
         <button
           type="button"
@@ -223,7 +234,7 @@ export default function ResetPasswordPage() {
       </form>
 
       <Link to="/forgot-password" className={styles.mutedLink}>
-        Змінити номер або email
+        Змінити email
       </Link>
     </div>
   );

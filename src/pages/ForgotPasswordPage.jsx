@@ -5,28 +5,27 @@ import { getServerError } from '../api/errors.js';
 import styles from '../components/auth/AuthForm.module.css';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const PHONE_RE = /^\+?[\d\s()-]{10,}$/;
 
 export default function ForgotPasswordPage() {
   const navigate = useNavigate();
   const { forgotPassword } = useAuth();
 
-  const [contact, setContact] = useState('');
+  const [email, setEmail] = useState('');
   const [fieldError, setFieldError] = useState('');
   const [serverError, setServerError] = useState('');
   const [sending, setSending] = useState(false);
 
   const handleSubmit = async (event) => {
     event.preventDefault();
-    const trimmed = contact.trim();
+    const trimmed = email.trim();
 
     if (!trimmed) {
-      setFieldError('Введіть номер телефону або електронну пошту');
+      setFieldError('Введіть електронну пошту');
       return;
     }
 
-    if (!EMAIL_RE.test(trimmed) && !PHONE_RE.test(trimmed)) {
-      setFieldError('Введіть коректний номер телефону або email');
+    if (!EMAIL_RE.test(trimmed)) {
+      setFieldError('Введіть коректну електронну пошту');
       return;
     }
 
@@ -36,7 +35,7 @@ export default function ForgotPasswordPage() {
 
     try {
       await forgotPassword(trimmed);
-      navigate('/reset-password', { state: { contact: trimmed } });
+      navigate('/reset-password', { state: { email: trimmed } });
     } catch (err) {
       setServerError(getServerError(err, 'Не вдалося надіслати код'));
     } finally {
@@ -48,25 +47,25 @@ export default function ForgotPasswordPage() {
     <div className={styles.card}>
       <h1 className={styles.title}>Відновлення пароля</h1>
       <p className={styles.subtitle}>
-        Вкажіть номер телефону або електронну пошту, прив’язані до акаунта.
+        Вкажіть електронну пошту, прив’язану до акаунта.
       </p>
 
       <form className={styles.form} onSubmit={handleSubmit} noValidate>
         <div className={styles.field}>
-          <label htmlFor="forgot-contact" className={styles.label}>
-            Номер телефону або електронна пошта
+          <label htmlFor="forgot-email" className={styles.label}>
+            Електронна пошта
           </label>
           <input
-            id="forgot-contact"
-            type="text"
+            id="forgot-email"
+            type="email"
             className={fieldError ? styles.inputError : styles.input}
-            placeholder="Введіть номер або email"
-            value={contact}
+            placeholder="Введіть email"
+            value={email}
             onChange={(event) => {
-              setContact(event.target.value);
+              setEmail(event.target.value);
               if (fieldError) setFieldError('');
             }}
-            autoComplete="username"
+            autoComplete="email"
           />
           {fieldError && <p className={styles.error}>{fieldError}</p>}
         </div>
