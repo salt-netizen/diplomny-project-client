@@ -50,7 +50,7 @@ export default function App() {
           <Route path="/owner/:section" element={<OwnerCabinet />} />
         </Route>
 
-        <Route element={<ProtectedRoute allowedRoles={['manager', 'admin']} />}>
+        <Route element={<ProtectedRoute allowedRoles={['touristcompanymanager', 'admin']} />}>
           <Route path="/manager" element={<ManagerCabinet />} />
           <Route path="/manager/:section" element={<ManagerCabinet />} />
         </Route>
