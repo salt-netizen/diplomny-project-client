@@ -12,10 +12,13 @@ export default function ConfirmContactPage() {
   const navigate = useNavigate();
   const { confirmContact, resendCode } = useAuth();
   const contact = location.state?.contact;
+  const resendNow = Boolean(location.state?.resendNow);
 
   const [code, setCode] = useState('');
-  const [seconds, setSeconds] = useState(RESEND_SECONDS);
-  const [error, setError] = useState('');
+  const [seconds, setSeconds] = useState(resendNow ? 0 : RESEND_SECONDS);
+  const [codeSent, setCodeSent] = useState(!resendNow);
+  const [error, setError] = useState(location.state?.notice || '');
+  const [invalid, setInvalid] = useState(false);
   const [sending, setSending] = useState(false);
 
   useEffect(() => {
@@ -31,15 +34,18 @@ export default function ConfirmContactPage() {
   const handleSubmit = async (event) => {
     event.preventDefault();
     if (!/^\d{6}$/.test(code)) {
+      setInvalid(true);
       setError('Введіть усі 6 цифр коду');
       return;
     }
+    setInvalid(false);
     setError('');
     setSending(true);
     try {
       await confirmContact(contact, code);
       navigate('/register/success', { replace: true });
     } catch (err) {
+      setInvalid(true);
       setError(getServerError(err, 'Невірний код'));
     } finally {
       setSending(false);
@@ -50,6 +56,7 @@ export default function ConfirmContactPage() {
     setError('');
     try {
       await resendCode(contact);
+      setCodeSent(true);
       setSeconds(RESEND_SECONDS);
     } catch (err) {
       setError(getServerError(err, 'Не вдалося надіслати код'));
@@ -58,13 +65,17 @@ export default function ConfirmContactPage() {
 
   return (
     <div className={styles.card}>
-      <h1 className={styles.title}>Підтвердження контакту</h1>
-      <p className={styles.subtitle}>Ми надіслали 6-значний код на {contact}</p>
+      <h1 className={styles.title}>Підтвердження пошти</h1>
+      <p className={styles.subtitle}>
+        {codeSent
+          ? `Ми надіслали 6-значний код на ${contact}`
+          : `Натисніть «Надіслати код повторно», щоб отримати код на ${contact}`}
+      </p>
 
       <form className={styles.form} onSubmit={handleSubmit} noValidate>
-        <CodeInput value={code} onChange={setCode} hasError={Boolean(error)} />
+        <CodeInput value={code} onChange={setCode} hasError={invalid} />
 
-        <p className={styles.hint}>Введіть код із 6 цифр. Код дійсний протягом 10 хвилин</p>
+        <p className={styles.hint}>Введіть код із 6 цифр. Код дійсний протягом 15 хвилин</p>
 
         <button
           type="button"
@@ -77,7 +88,11 @@ export default function ConfirmContactPage() {
             : 'Надіслати код повторно'}
         </button>
 
-        {error && <p className={styles.serverError}>{error}</p>}
+        {error && (
+          <p className={styles.serverError} role="alert">
+            {error}
+          </p>
+        )}
 
         <button type="submit" className={styles.submit} disabled={sending}>
           {sending ? 'Зачекайте...' : 'Підтвердити'}
@@ -85,7 +100,7 @@ export default function ConfirmContactPage() {
       </form>
 
       <Link to="/register" className={styles.mutedLink}>
-        Змінити номер або email
+        Змінити email
       </Link>
     </div>
   );

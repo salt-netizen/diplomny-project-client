@@ -37,13 +37,12 @@ export function AuthProvider({ children }) {
   };
 
   const confirmContact = async (contact, code) => {
-    const res = await api.post('/auth/confirm', { contact, code });
-    saveSession(res.data);
+    const res = await api.post('/auth/verify-email', { email: contact, code });
     return res.data;
   };
 
   const resendCode = async (contact) => {
-    await api.post('/auth/resend-code', { contact });
+    await api.post('/auth/resend-verification', { email: contact });
   };
 
   const forgotPassword = async (email) => {

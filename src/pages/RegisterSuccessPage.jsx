@@ -6,7 +6,8 @@ export default function RegisterSuccessPage() {
     <div className={styles.card}>
       <h1 className={styles.title}>Реєстрацію успішно завершено</h1>
       <p className={styles.successText}>
-        Ваш акаунт MERYDIAN створено. Тепер можна шукати помешкання та керувати бронюваннями
+        Ваш акаунт MERYDIAN створено. Тепер можна увійти, шукати помешкання та керувати
+        бронюваннями
       </p>
 
       <svg
@@ -27,8 +28,8 @@ export default function RegisterSuccessPage() {
         />
       </svg>
 
-      <Link to="/account" className={styles.submit}>
-        Перейти до особистого кабінету
+      <Link to="/login" className={styles.submit}>
+        Увійти до акаунта
       </Link>
       <Link to="/" className={styles.mutedLink}>
         На головну
