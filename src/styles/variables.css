@@ -16,6 +16,10 @@
   --color-line: #e4e6ea;
   --color-error: #d4111e;
   --color-success: #008234;
+  --color-brand: #3b3a67;
+  --color-brand-hover: #2f2e54;
+  --color-title: #24234a;
+  --color-mobile-bg: #eff9f8;
 
   --font-main: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
 

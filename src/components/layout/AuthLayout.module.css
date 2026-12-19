@@ -2,7 +2,7 @@
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background: var(--color-bg);
+  background: var(--color-brand);
 }
 
 .header {
@@ -11,23 +11,24 @@
   justify-content: space-between;
   height: 96px;
   padding: 0 80px;
-  border-bottom: 1px solid var(--color-border);
+  background: var(--color-brand);
 }
 
 .logo {
   font-size: 1.6rem;
   font-weight: 700;
   letter-spacing: 0.02em;
-  color: var(--color-dark);
+  color: var(--color-on-primary);
 }
 
 .back {
-  font-size: 0.875rem;
-  color: var(--color-text-muted);
+  font-size: 1.05rem;
+  font-weight: 500;
+  color: var(--color-on-primary);
 }
 
 .back:hover {
-  color: var(--color-dark);
+  opacity: 0.8;
 }
 
 .backShort {
@@ -35,11 +36,40 @@
 }
 
 .main {
+  position: relative;
   flex: 1;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: var(--space-8) var(--space-4);
+  background:
+    url('/images/auth-bg.jpg') center / cover no-repeat,
+    linear-gradient(
+      180deg,
+      #a9bfe6 0%,
+      #f3d3e0 42%,
+      #6e79a8 55%,
+      #b9a9cc 75%,
+      #8fa6d4 100%
+    );
+}
+
+.iconLeft,
+.iconRight {
+  position: absolute;
+  top: 68%;
+  width: 40px;
+  height: 40px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.iconLeft {
+  left: 25.5%;
+}
+
+.iconRight {
+  left: 74.5%;
 }
 
 .footer {
@@ -48,13 +78,13 @@
   justify-content: space-between;
   gap: var(--space-4);
   padding: var(--space-6) 80px;
-  border-top: 1px solid var(--color-border);
+  background: var(--color-brand);
 }
 
 .footerLogo {
   font-size: 1.1rem;
   font-weight: 700;
-  color: var(--color-dark);
+  color: var(--color-on-primary);
 }
 
 .links {
@@ -65,22 +95,29 @@
 
 .links a {
   font-size: 0.875rem;
-  color: var(--color-text-muted);
+  color: var(--color-on-primary);
 }
 
 .links a:hover {
-  color: var(--color-dark);
+  opacity: 0.8;
 }
 
 .copy {
   display: none;
   margin: 0;
   font-size: 0.8rem;
-  color: var(--color-text-muted);
+  color: var(--color-on-primary);
 }
 
 .copy a {
   color: inherit;
+}
+
+@media (max-width: 1199px) {
+  .iconLeft,
+  .iconRight {
+    display: none;
+  }
 }
 
 @media (max-width: 1023px) {
@@ -100,6 +137,10 @@
     font-size: 1.3rem;
   }
 
+  .back {
+    font-size: 1rem;
+  }
+
   .backFull {
     display: none;
   }
@@ -111,6 +152,7 @@
   .main {
     align-items: flex-start;
     padding: var(--space-6) var(--space-4);
+    background: var(--color-mobile-bg);
   }
 
   .footer {
