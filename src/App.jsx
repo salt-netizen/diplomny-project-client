@@ -1,9 +1,7 @@
 import { Routes, Route } from 'react-router-dom';
-
 import Layout from './components/layout/Layout.jsx';
 import AuthLayout from './components/layout/AuthLayout.jsx';
 import ProtectedRoute from './routes/ProtectedRoute.jsx';
-
 import HomePage from './pages/HomePage.jsx';
 import SearchPage from './pages/SearchPage.jsx';
 import PropertyPage from './pages/PropertyPage.jsx';

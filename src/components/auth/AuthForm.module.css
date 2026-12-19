@@ -1,10 +1,12 @@
 .card {
   width: 100%;
-  max-width: 620px;
-  padding: 48px;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: var(--space-8) var(--space-8) var(--space-6);
   background: var(--color-bg);
-  border: 1px solid var(--color-border);
-  border-radius: 12px;
+  border: 1px solid var(--color-accent);
+  border-radius: 24px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
 }
 
 .title {
@@ -12,43 +14,51 @@
   font-size: 2rem;
   font-weight: 700;
   line-height: 1.2;
-  color: var(--color-dark);
+  color: var(--color-title);
 }
 
 .subtitle {
   margin: 0 0 var(--space-8);
-  font-size: 1rem;
+  font-size: 0.95rem;
   color: var(--color-text-muted);
 }
 
 .form {
   display: flex;
   flex-direction: column;
-  gap: var(--space-6);
+  gap: var(--space-4);
+}
+
+.row {
+  display: flex;
+  gap: var(--space-4);
+}
+
+.row .field {
+  flex: 1;
 }
 
 .field {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-2);
 }
 
 .label {
   font-size: 0.875rem;
   font-weight: 600;
-  color: var(--color-dark);
+  color: var(--color-text);
 }
 
 .input,
 .inputError {
   width: 100%;
-  height: 56px;
-  padding: 0 var(--space-4);
-  font-size: 1rem;
-  color: var(--color-dark);
-  background: var(--color-bg);
+  padding: var(--space-3) var(--space-6);
   border: 1px solid var(--color-border);
-  border-radius: 8px;
+  border-radius: 999px;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-size: 1rem;
 }
 
 .input::placeholder,
@@ -59,7 +69,7 @@
 .input:focus,
 .inputError:focus {
   outline: none;
-  border-color: var(--color-dark);
+  border-color: var(--color-primary);
   box-shadow: 0 0 0 3px var(--color-surface);
 }
 
@@ -69,77 +79,74 @@
 
 .error {
   margin: 0;
+  padding-left: var(--space-6);
   font-size: 0.85rem;
   color: var(--color-error);
 }
 
 .serverError {
   margin: 0;
-  padding: var(--space-3);
-  border-radius: 8px;
+  padding: var(--space-3) var(--space-6);
+  border-radius: 999px;
   background: #fbebeb;
   color: var(--color-error);
+  text-align: center;
+  font-size: 0.9rem;
 }
 
 .between {
   display: flex;
-  align-items: center;
   justify-content: space-between;
+  align-items: center;
   gap: var(--space-3);
   flex-wrap: wrap;
+  font-size: 0.85rem;
 }
 
 .checkbox {
   display: flex;
-  align-items: flex-start;
-  gap: var(--space-3);
-  font-size: 0.875rem;
-  line-height: 1.4;
-  color: var(--color-dark);
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 0.85rem;
+  font-weight: 400;
+  color: var(--color-text);
   cursor: pointer;
 }
 
 .checkbox input {
-  width: 20px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
   margin: 0;
-  flex-shrink: 0;
-  accent-color: var(--color-dark);
-}
-
-.checkbox a {
-  color: var(--color-dark);
+  accent-color: var(--color-primary);
 }
 
 .link {
-  font-size: 0.875rem;
-  color: var(--color-dark);
+  color: var(--color-text);
+  text-decoration: underline;
 }
 
-.link:hover,
-.checkbox a:hover,
-.switch a:hover {
+.checkbox a {
+  color: inherit;
   text-decoration: underline;
 }
 
 .submit {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: block;
   width: 100%;
-  height: 56px;
-  margin-top: var(--space-4);
+  margin-top: var(--space-2);
+  padding: var(--space-4);
+  border: none;
+  border-radius: 999px;
+  background: var(--color-brand);
+  color: var(--color-on-primary);
   font-size: 1rem;
   font-weight: 600;
-  color: #ffffff;
-  background: var(--color-dark);
-  border: none;
-  border-radius: 8px;
+  text-align: center;
   cursor: pointer;
 }
 
 .submit:hover {
-  background: var(--color-dark-hover);
+  background: var(--color-brand-hover);
 }
 
 .submit:disabled {
@@ -148,14 +155,16 @@
 }
 
 .switch {
-  margin: var(--space-8) 0 0;
+  margin: var(--space-6) 0 0;
   text-align: center;
-  font-size: 0.95rem;
-  color: var(--color-dark);
+  font-size: 0.9rem;
+  color: var(--color-text);
 }
 
 .switch a {
-  color: var(--color-dark);
+  color: var(--color-text);
+  font-weight: 600;
+  text-decoration: underline;
 }
 
 .hint {
@@ -176,6 +185,7 @@
 
 .resend:disabled {
   cursor: default;
+  color: var(--color-text-muted);
 }
 
 .mutedLink {
@@ -204,11 +214,18 @@
 
 @media (max-width: 767px) {
   .card {
-    padding: var(--space-2) 0;
+    padding: var(--space-6) var(--space-4);
     border: none;
+    border-radius: 0;
+    box-shadow: none;
+    background: transparent;
   }
 
   .title {
     font-size: 1.6rem;
+  }
+
+  .row {
+    flex-direction: column;
   }
 }

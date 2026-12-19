@@ -19,6 +19,7 @@ export default function AuthForm({ mode }) {
     register,
     handleSubmit,
     watch,
+    resetField,
     formState: { errors, isSubmitting },
   } = useForm({ mode: 'onTouched' });
 
@@ -36,12 +37,30 @@ export default function AuthForm({ mode }) {
           firstName: data.firstName.trim(),
           lastName: data.lastName.trim(),
         });
-        navigate('/register/success', { replace: true });
+        navigate('/register/confirm', { state: { contact: email }, replace: true });
       }
     } catch (error) {
-      setServerError(
-        getServerError(error, isLogin ? 'Невірний email або пароль' : 'Не вдалося зареєструватися'),
+      const status = error.response?.status;
+      const message = getServerError(
+        error,
+        isLogin ? 'Невірний email або пароль' : 'Не вдалося зареєструватися',
       );
+      if (!isLogin && status === 503) {
+        navigate('/register/confirm', {
+          state: { contact: email, notice: message, resendNow: true },
+          replace: true,
+        });
+        return;
+      }
+      const serverText = error.response?.data?.message || '';
+      if (isLogin && status === 403 && serverText.startsWith('Спочатку підтвердіть')) {
+        navigate('/register/confirm', { state: { contact: email, resendNow: true } });
+        return;
+      }
+      setServerError(message);
+      if (isLogin) {
+        resetField('password');
+      }
     }
   };
 
@@ -56,7 +75,7 @@ export default function AuthForm({ mode }) {
 
       <form className={styles.form} onSubmit={handleSubmit(onSubmit)} noValidate>
         {!isLogin && (
-          <>
+          <div className={styles.row}>
             <div className={styles.field}>
               <label htmlFor="firstName" className={styles.label}>
                 Ім'я
@@ -90,7 +109,7 @@ export default function AuthForm({ mode }) {
               />
               {errors.lastName && <p className={styles.error}>{errors.lastName.message}</p>}
             </div>
-          </>
+          </div>
         )}
 
         <div className={styles.field}>
@@ -160,7 +179,7 @@ export default function AuthForm({ mode }) {
           <div className={styles.between}>
             <label className={styles.checkbox}>
               <input type="checkbox" {...register('rememberMe')} />
-              Запам'ятати мене
+              <span>Запам'ятати мене</span>
             </label>
             <Link to="/forgot-password" className={styles.link}>
               Забули пароль?
@@ -182,7 +201,11 @@ export default function AuthForm({ mode }) {
           </div>
         )}
 
-        {serverError && <p className={styles.serverError}>{serverError}</p>}
+        {serverError && (
+          <p className={styles.serverError} role="alert">
+            {serverError}
+          </p>
+        )}
 
         <button type="submit" className={styles.submit} disabled={isSubmitting}>
           {isSubmitting ? 'Зачекайте...' : isLogin ? 'Увійти' : 'Продовжити'}
