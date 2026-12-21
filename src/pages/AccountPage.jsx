@@ -5,7 +5,7 @@ import UserCabinet from './account/UserCabinet.jsx';
 
 const roleRoutes = {
   owner: '/owner',
-  manager: '/manager',
+  touristcompanymanager: '/manager',
   admin: '/admin',
 };
 

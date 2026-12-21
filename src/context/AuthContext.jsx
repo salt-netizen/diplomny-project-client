@@ -45,13 +45,13 @@ export function AuthProvider({ children }) {
     await api.post('/auth/resend-verification', { email: contact });
   };
 
-  const forgotPassword = async (contact) => {
-    const res = await api.post('/auth/forgot-password', { contact });
+  const forgotPassword = async (email) => {
+    const res = await api.post('/auth/forgot-password', { email });
     return res.data;
   };
 
-  const resetPassword = async (contact, code, newPassword) => {
-    const res = await api.post('/auth/reset-password', { contact, code, newPassword });
+  const resetPassword = async (email, code, newPassword) => {
+    const res = await api.post('/auth/reset-password', { email, code, newPassword });
     return res.data;
   };
 
