@@ -1,3 +1,4 @@
+
 import { createContext, useContext, useEffect, useState } from 'react';
 import api, { getToken, setToken, removeToken } from '../api/client.js';
 
@@ -19,8 +20,12 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     const handleUnauthorized = () => setUser(null);
+
     window.addEventListener('auth:unauthorized', handleUnauthorized);
-    return () => window.removeEventListener('auth:unauthorized', handleUnauthorized);
+
+    return () => {
+      window.removeEventListener('auth:unauthorized', handleUnauthorized);
+    };
   }, []);
 
   const saveSession = (data) => {
@@ -31,33 +36,65 @@ export function AuthProvider({ children }) {
   };
 
   const login = async (email, password) => {
-    const res = await api.post('/auth/login', { email, password });
+    const res = await api.post('/auth/login', {
+      email,
+      password,
+    });
+
     saveSession(res.data);
     return res.data.user;
   };
 
-  const register = async ({ email, password, firstName, lastName }) => {
-    const res = await api.post('/auth/register', { email, password, firstName, lastName });
+  // Реєстрація з передаванням типу акаунта
+  const register = async ({
+    email,
+    password,
+    firstName,
+    lastName,
+    accountType,
+  }) => {
+    const res = await api.post('/auth/register', {
+      email,
+      password,
+      firstName,
+      lastName,
+      accountType,
+    });
+
     saveSession(res.data);
     return res.data.user;
   };
 
   const confirmContact = async (contact, code) => {
-    const res = await api.post('/auth/verify-email', { email: contact, code });
+    const res = await api.post('/auth/verify-email', {
+      email: contact,
+      code,
+    });
+
     return res.data;
   };
 
   const resendCode = async (contact) => {
-    await api.post('/auth/resend-verification', { email: contact });
+    await api.post('/auth/resend-verification', {
+      email: contact,
+    });
   };
 
   const forgotPassword = async (email) => {
-    const res = await api.post('/auth/forgot-password', { email });
+    const res = await api.post('/auth/forgot-password', {
+      email,
+    });
+
     return res.data;
   };
 
   const resetPassword = async (email, code, newPassword) => {
-    const res = await api.post('/auth/reset-password', { email, code, newPassword });
+    const res = await api.post('/auth/reset-password', {
+      email,
+      code,
+      newPassword,
+    });
+
     return res.data;
   };
 
@@ -79,7 +116,11 @@ export function AuthProvider({ children }) {
     logout,
   };
 
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+  return (
+    <AuthContext.Provider value={value}>
+      {children}
+    </AuthContext.Provider>
+  );
 }
 
 export function useAuth() {
