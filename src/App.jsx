@@ -37,28 +37,28 @@ export default function App() {
         <Route path="/property/:id" element={<PropertyPage />} />
         <Route path="/tour/:id" element={<TourPage />} />
 
+      <Route element={<ProtectedRoute />}>
+        <Route path="/booking/:type/:id" element={<BookingPage />} />
         <Route path="/account" element={<AccountPage />} />
-        <Route element={<ProtectedRoute />}>
-          <Route path="/booking/:type/:id" element={<BookingPage />} />
-          <Route path="/account/:section" element={<AccountPage />} />
-        </Route>
+        <Route path="/account/:section" element={<AccountPage />} />
+      </Route>
 
-        <Route element={<ProtectedRoute allowedRoles={['owner', 'admin']} />}>
+      <Route element={<ProtectedRoute allowedRoles={['owner', 'admin']} />}>
           <Route path="/owner" element={<OwnerCabinet />} />
           <Route path="/owner/:section" element={<OwnerCabinet />} />
-        </Route>
+      </Route>
 
-        <Route element={<ProtectedRoute allowedRoles={['touristcompanymanager', 'admin']} />}>
+      <Route element={<ProtectedRoute allowedRoles={['touristcompanymanager', 'admin']} />}>
           <Route path="/manager" element={<ManagerCabinet />} />
           <Route path="/manager/:section" element={<ManagerCabinet />} />
-        </Route>
+      </Route>
 
-        <Route element={<ProtectedRoute allowedRoles={['admin']} />}>
+      <Route element={<ProtectedRoute allowedRoles={['admin']} />}>
           <Route path="/admin" element={<AdminCabinet />} />
           <Route path="/admin/:section" element={<AdminCabinet />} />
-        </Route>
+      </Route>
 
-        <Route path="*" element={<NotFoundPage />} />
+      <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>
   );

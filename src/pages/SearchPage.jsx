@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { getCities, getTours, TOUR_TYPE_LABELS } from '../api/tours.js';
 import { formatPrice } from '../api/tourBookings.js';
 import { getServerError } from '../api/errors.js';
@@ -11,9 +11,10 @@ export default function SearchPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  const [query, setQuery] = useState('');
-  const [cityId, setCityId] = useState('');
-  const [type, setType] = useState('');
+  const [searchParams] = useSearchParams();
+  const [query, setQuery] = useState(searchParams.get('query') || '');
+  const [cityId, setCityId] = useState(searchParams.get('cityId') || '');
+  const [type, setType] = useState(searchParams.get('tourType') || '');
   const [sortBy, setSortBy] = useState('newest');
 
   useEffect(() => {

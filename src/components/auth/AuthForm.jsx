@@ -29,7 +29,8 @@ export default function AuthForm({ mode }) {
     try {
       if (isLogin) {
         await login(email, data.password);
-        navigate(location.state?.from?.pathname || '/account', { replace: true });
+        const from = location.state?.from;
+        navigate(from ? from.pathname + from.search : '/account', { replace: true });
       } else {
         await registerUser({
           email,
