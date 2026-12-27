@@ -229,3 +229,43 @@
     flex-direction: column;
   }
 }
+.roles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.role {
+  position: relative;
+  flex: 1 1 auto;
+  cursor: pointer;
+}
+
+.role input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.role span {
+  display: block;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-bg);
+  text-align: center;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-text);
+  white-space: nowrap;
+}
+
+.role input:checked + span {
+  border-color: var(--color-brand);
+  background: var(--color-brand);
+  color: var(--color-on-primary);
+}
+
+.role input:focus-visible + span {
+  box-shadow: 0 0 0 3px var(--color-surface);
+}
