@@ -7,6 +7,11 @@ import styles from './AuthForm.module.css';
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const passwordPattern = /^(?=.*[a-zа-яіїєґ])(?=.*[A-ZА-ЯІЇЄҐ])(?=.*\d).{8,}$/;
+const roleOptions = [
+  { value: 'guest', label: 'Шукаю житло' },
+  { value: 'host', label: 'Здаю житло' },
+  { value: 'both', label: 'І те, і те' },
+];
 
 export default function AuthForm({ mode }) {
   const isLogin = mode === 'login';
@@ -21,7 +26,7 @@ export default function AuthForm({ mode }) {
     watch,
     resetField,
     formState: { errors, isSubmitting },
-  } = useForm({ mode: 'onTouched' });
+  } = useForm({ mode: 'onTouched', defaultValues: { role: 'guest' } });
 
   const onSubmit = async (data) => {
     setServerError('');
@@ -75,6 +80,16 @@ export default function AuthForm({ mode }) {
       </p>
 
       <form className={styles.form} onSubmit={handleSubmit(onSubmit)} noValidate>
+        {!isLogin && (
+          <div className={styles.roles} role="radiogroup" aria-label="Тип акаунта">
+            {roleOptions.map((option) => (
+              <label key={option.value} className={styles.role}>
+                <input type="radio" value={option.value} {...register('role')} />
+                <span>{option.label}</span>
+              </label>
+            ))}
+          </div>
+        )}
         {!isLogin && (
           <div className={styles.row}>
             <div className={styles.field}>
