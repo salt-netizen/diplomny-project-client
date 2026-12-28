@@ -135,7 +135,7 @@ export default function HomePage() {
     if (checkIn) params.set('checkIn', checkIn);
     if (checkOut) params.set('checkOut', checkOut);
     params.set('guests', guests);
-    navigate(`/search?${params.toString()}`);
+    navigate(`/stays?${params.toString()}`);
   };
 
   return (
@@ -214,7 +214,7 @@ export default function HomePage() {
             {cities.map((city, index) => (
               <Link
                 key={city.id}
-                to={`/search?cityId=${city.id}`}
+                to={`/stays?cityId=${city.id}`}
                 className={styles.cityCard}
                   style={{
                     background: city.imageUrl
