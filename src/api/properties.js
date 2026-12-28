@@ -1,4 +1,9 @@
-const delay = (ms = 250) => new Promise((resolve) => setTimeout(resolve, ms));
+
+import api from './client.js';
+
+const delay = (ms = 250) =>
+  new Promise((resolve) => setTimeout(resolve, ms));
+
 const gradients = [
   'linear-gradient(135deg, #7aa7d9, #e7b5d0)',
   'linear-gradient(135deg, #54b7c4, #e6deba)',
@@ -12,10 +17,15 @@ export function getPlaceholderGradient(id) {
 
 export function countNights(checkIn, checkOut) {
   if (!checkIn || !checkOut) return 0;
-  const diff = (new Date(checkOut) - new Date(checkIn)) / 86400000;
+
+  const diff =
+    (new Date(checkOut) - new Date(checkIn)) / 86400000;
+
   return diff > 0 ? Math.round(diff) : 0;
 }
 
+// Тимчасові дані залишені для сторінок деталей
+// та бронювання, які ще використовують стару реалізацію.
 const properties = [
   {
     id: 1,
@@ -62,7 +72,7 @@ const properties = [
     reviewsCount: 321,
     freeCancellation: true,
     description:
-      'Готель у серці старого Львова в кам\'яниці з історією. Вікна виходять на площу, поруч кав\'ярні та музеї',
+      "Готель у серці старого Львова в кам'яниці з історією. Вікна виходять на площу, поруч кав'ярні та музеї",
     amenities: ['Wi-Fi', 'Сніданок', 'Кондиціонер', 'Трансфер', 'Лобі-бар'],
     rooms: [
       { id: 301, name: 'Стандарт', capacity: 2, pricePerNight: 2100 },
@@ -79,9 +89,11 @@ const properties = [
     reviewsCount: 67,
     freeCancellation: true,
     description:
-      'Квартира в тихому дворику недалеко від центру. Підходить для компанії друзів або сім\'ї',
+      'Квартира в тихому дворику недалеко від центру. Підходить для компанії друзів або сім’ї',
     amenities: ['Wi-Fi', 'Кухня', 'Опалення', 'Дитяче ліжко'],
-    rooms: [{ id: 401, name: 'Апартаменти', capacity: 5, pricePerNight: 2700 }],
+    rooms: [
+      { id: 401, name: 'Апартаменти', capacity: 5, pricePerNight: 2700 },
+    ],
   },
   {
     id: 5,
@@ -127,7 +139,7 @@ const properties = [
     reviewsCount: 143,
     freeCancellation: true,
     description:
-      'Дерев\'яне шале біля підйомників. Камін, сауна, великий стіл для компанії та вид на гори з кожного вікна',
+      'Дерев’яне шале біля підйомників. Камін, сауна, великий стіл для компанії та вид на гори з кожного вікна',
     amenities: ['Wi-Fi', 'Сауна', 'Камін', 'Паркінг', 'Лижна кімната'],
     rooms: [
       { id: 701, name: 'Шале на 4 особи', capacity: 4, pricePerNight: 4200 },
@@ -146,29 +158,50 @@ function toSummary(property) {
     rating: property.rating,
     reviewsCount: property.reviewsCount,
     freeCancellation: property.freeCancellation,
-    minPricePerNight: Math.min(...property.rooms.map((room) => room.pricePerNight)),
+    minPricePerNight: Math.min(
+      ...property.rooms.map((room) => room.pricePerNight)
+    ),
   };
 }
 
-export async function getProperties({ cityId, query, guests } = {}) {
-  await delay();
-  const normalized = (query || '').trim().toLowerCase();
-  const guestCount = Number(guests) || 1;
+// СПИСОК ПОМЕШКАНЬ — ТЕПЕР ІЗ СПРАВЖНЬОГО API
+export async function getProperties({
+  cityId,
+  query,
+  guests,
+} = {}) {
+  const params = {};
 
-  return properties
-    .filter((item) => !cityId || String(item.cityId) === String(cityId))
-    .filter((item) => item.rooms.some((room) => room.capacity >= guestCount))
-    .filter((item) => {
-      if (!normalized) return true;
-      return `${item.name} ${item.cityName} ${item.description}`
-        .toLowerCase()
-        .includes(normalized);
-    })
-    .map(toSummary);
+  if (cityId) params.cityId = cityId;
+  if (query?.trim()) params.search = query.trim();
+  if (guests) params.guests = guests;
+
+  const response = await api.get('/properties', { params });
+
+  return response.data.map((property) => ({
+    id: property.id,
+    name: property.name,
+    type: property.type,
+    cityId: property.cityId,
+    cityName: property.city,
+    country: property.country,
+    address: property.address,
+    description: property.description,
+    rating: Number(property.rating) || 0,
+    reviewsCount: Number(property.reviewsCount) || 0,
+    freeCancellation: property.freeCancellation,
+    childrenAllowed: property.childrenAllowed,
+    petsAllowed: property.petsAllowed,
+    smokingAllowed: property.smokingAllowed,
+    mainPhoto: property.mainPhoto || null,
+    minPricePerNight: Number(property.minPrice) || 0,
+    amenities: property.amenities || [],
+  }));
 }
 
 export async function getRecommendedProperties() {
   await delay();
+
   return [...properties]
     .sort((a, b) => b.rating - a.rating)
     .slice(0, 6)
@@ -177,24 +210,48 @@ export async function getRecommendedProperties() {
 
 export async function getPropertyById(id) {
   await delay();
-  const found = properties.find((item) => String(item.id) === String(id));
+
+  const found = properties.find(
+    (item) => String(item.id) === String(id)
+  );
+
   if (!found) {
     const error = new Error('Not found');
-    error.response = { status: 404, data: { message: 'Житло не знайдено' } };
+    error.response = {
+      status: 404,
+      data: { message: 'Житло не знайдено' },
+    };
     throw error;
   }
+
   return found;
 }
 
-export async function createPropertyBooking({ propertyId, roomId, checkIn, checkOut, guests }) {
+export async function createPropertyBooking({
+  propertyId,
+  roomId,
+  checkIn,
+  checkOut,
+  guests,
+}) {
   await delay(400);
-  const found = properties.find((item) => String(item.id) === String(propertyId));
-  const room = found?.rooms.find((item) => String(item.id) === String(roomId));
+
+  const found = properties.find(
+    (item) => String(item.id) === String(propertyId)
+  );
+
+  const room = found?.rooms.find(
+    (item) => String(item.id) === String(roomId)
+  );
+
   const nights = countNights(checkIn, checkOut);
 
   if (!found || !room || nights === 0) {
     const error = new Error('Bad request');
-    error.response = { status: 400, data: { message: 'Не вдалося створити бронювання' } };
+    error.response = {
+      status: 400,
+      data: { message: 'Не вдалося створити бронювання' },
+    };
     throw error;
   }
 
