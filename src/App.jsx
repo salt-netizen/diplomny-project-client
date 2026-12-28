@@ -4,6 +4,7 @@ import AuthLayout from './components/layout/AuthLayout.jsx';
 import ProtectedRoute from './routes/ProtectedRoute.jsx';
 import HomePage from './pages/HomePage.jsx';
 import SearchPage from './pages/SearchPage.jsx';
+import StaysPage from './pages/StaysPage.jsx';
 import PropertyPage from './pages/PropertyPage.jsx';
 import TourPage from './pages/TourPage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
@@ -34,6 +35,7 @@ export default function App() {
       <Route element={<Layout />}>
         <Route path="/" element={<HomePage />} />
         <Route path="/search" element={<SearchPage />} />
+        <Route path="/stays" element={<StaysPage />} />
         <Route path="/property/:id" element={<PropertyPage />} />
         <Route path="/tour/:id" element={<TourPage />} />
 

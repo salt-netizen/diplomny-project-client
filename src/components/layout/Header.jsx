@@ -5,8 +5,8 @@ import { getRoleHome } from '../../routes/roleHome.js';
 import styles from './Header.module.css';
 
 const links = [
-  { to: '/search?type=property', label: 'Житло' },
-  { to: '/search?type=tour', label: 'Напрями' },
+  { to: '/stays', label: 'Житло' },
+  { to: '/search', label: 'Напрями' },
   { to: '/account/bookings', label: 'Мої бронювання' },
 ];
 
