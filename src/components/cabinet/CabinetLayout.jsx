@@ -1,5 +1,6 @@
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
+import Avatar from './Avatar.jsx';
 import styles from './CabinetLayout.module.css';
 
 export default function CabinetLayout({
@@ -12,7 +13,7 @@ export default function CabinetLayout({
   mobileMenu,
   children,
 }) {
-  const { isAuth, logout } = useAuth();
+  const { user, isAuth, logout } = useAuth();
   const navigate = useNavigate();
 
   const handleLogout = () => {
@@ -33,7 +34,7 @@ export default function CabinetLayout({
       <div className={styles.body}>
         <aside className={styles.sidebar}>
           <div className={styles.profile}>
-            <span className={styles.avatar} />
+            <Avatar user={user} />
             <div>
               <p className={styles.name}>{name}</p>
               <p className={styles.caption}>{caption}</p>
