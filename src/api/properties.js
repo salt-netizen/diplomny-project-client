@@ -24,8 +24,7 @@ export function countNights(checkIn, checkOut) {
   return diff > 0 ? Math.round(diff) : 0;
 }
 
-// Тимчасові дані залишені для сторінок деталей
-// та бронювання, які ще використовують стару реалізацію.
+// Тимчасові дані для рекомендацій
 const properties = [
   {
     id: 1,
@@ -164,7 +163,6 @@ function toSummary(property) {
   };
 }
 
-// СПИСОК ПОМЕШКАНЬ — ТЕПЕР ІЗ СПРАВЖНЬОГО API
 export async function getProperties({
   cityId,
   query,
@@ -209,61 +207,90 @@ export async function getRecommendedProperties() {
 }
 
 export async function getPropertyById(id) {
-  await delay();
+  const response = await api.get(`/properties/${id}`);
+  const property = response.data;
 
-  const found = properties.find(
-    (item) => String(item.id) === String(id)
-  );
-
-  if (!found) {
-    const error = new Error('Not found');
-    error.response = {
-      status: 404,
-      data: { message: 'Житло не знайдено' },
-    };
-    throw error;
-  }
-
-  return found;
+  return {
+    id: property.id,
+    name: property.name,
+    type: property.type,
+    cityId: property.cityId,
+    cityName: property.city,
+    country: property.country,
+    address: property.address,
+    description: property.description || '',
+    rating: Number(property.rating) || 0,
+    reviewsCount: Number(property.reviewsCount) || 0,
+    freeCancellation: property.freeCancellation,
+    cancellationPolicy: property.cancellationPolicy,
+    childrenAllowed: property.childrenAllowed,
+    petsAllowed: property.petsAllowed,
+    smokingAllowed: property.smokingAllowed,
+    mainPhoto:
+      property.photos?.find((photo) => photo.isMain)?.url ||
+      property.photos?.[0]?.url ||
+      null,
+    amenities: (property.amenities || []).map((item) =>
+      typeof item === 'string' ? item : item.name
+    ),
+    rooms: (property.rooms || []).map((room) => ({
+      id: room.id,
+      name: room.name,
+      capacity: Number(room.capacity),
+      pricePerNight: Number(room.pricePerNight),
+      quantity: Number(room.quantity) || 1,
+      blockedDates: room.blockedDates || [],
+    })),
+  };
 }
 
+// СПРАВЖНЄ СТВОРЕННЯ БРОНЮВАННЯ ЧЕРЕЗ BACKEND
 export async function createPropertyBooking({
-  propertyId,
   roomId,
   checkIn,
   checkOut,
   guests,
+  guestFirstName,
+  guestLastName,
+  guestEmail,
+  guestPhone,
+  wishes,
+  propertyName,
+  roomName,
+  pricePerNight,
 }) {
-  await delay(400);
-
-  const found = properties.find(
-    (item) => String(item.id) === String(propertyId)
-  );
-
-  const room = found?.rooms.find(
-    (item) => String(item.id) === String(roomId)
-  );
-
   const nights = countNights(checkIn, checkOut);
 
-  if (!found || !room || nights === 0) {
-    const error = new Error('Bad request');
-    error.response = {
-      status: 400,
-      data: { message: 'Не вдалося створити бронювання' },
-    };
-    throw error;
+  if (!roomId || !nights) {
+    throw new Error('Перевірте номер та дати бронювання');
   }
 
+  const payload = {
+    roomId: Number(roomId),
+    dateFrom: checkIn,
+    dateTo: checkOut,
+    guestsCount: Number(guests),
+    guestFirstName: guestFirstName.trim(),
+    guestLastName: guestLastName.trim(),
+    guestEmail: guestEmail.trim(),
+    guestPhone: guestPhone.trim(),
+    wishes: wishes?.trim() || null,
+  };
+
+  const response = await api.post('/bookings', payload);
+
+  const data = response.data?.booking || response.data || {};
+
   return {
-    id: Date.now(),
-    propertyId: found.id,
-    propertyName: found.name,
-    roomName: room.name,
-    checkIn,
-    checkOut,
-    guests: Number(guests),
-    nights,
-    totalPrice: nights * room.pricePerNight,
+    ...data,
+    id: data.id ?? data.bookingId,
+    propertyName: data.propertyName || propertyName,
+    roomName: data.roomName || roomName,
+    checkIn: data.checkIn || data.dateFrom || checkIn,
+    checkOut: data.checkOut || data.dateTo || checkOut,
+    nights: Number(data.nights) || nights,
+    totalPrice:
+      Number(data.totalPrice) ||
+      nights * Number(pricePerNight || 0),
   };
 }

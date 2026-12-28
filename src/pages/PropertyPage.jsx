@@ -1,3 +1,4 @@
+
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -17,7 +18,7 @@ const guestOptions = [1, 2, 3, 4, 5, 6, 7, 8];
 export default function PropertyPage() {
   const { id } = useParams();
   const [searchParams] = useSearchParams();
-  const { isAuth } = useAuth();
+  const { isAuth, user } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -30,6 +31,12 @@ export default function PropertyPage() {
   const [guests, setGuests] = useState(searchParams.get('guests') || '2');
   const [roomId, setRoomId] = useState('');
 
+  const [guestFirstName, setGuestFirstName] = useState('');
+  const [guestLastName, setGuestLastName] = useState('');
+  const [guestEmail, setGuestEmail] = useState('');
+  const [guestPhone, setGuestPhone] = useState('');
+  const [wishes, setWishes] = useState('');
+
   const [formError, setFormError] = useState('');
   const [saving, setSaving] = useState(false);
   const [booking, setBooking] = useState(null);
@@ -37,25 +44,44 @@ export default function PropertyPage() {
   const today = new Date().toISOString().slice(0, 10);
 
   useEffect(() => {
+    if (!user) return;
+
+    setGuestFirstName(user.firstName || user.FirstName || '');
+    setGuestLastName(user.lastName || user.LastName || '');
+    setGuestEmail(user.email || user.Email || '');
+    setGuestPhone(user.phone || user.Phone || '');
+  }, [user]);
+
+  useEffect(() => {
     let active = true;
 
     async function load() {
       setLoading(true);
       setError('');
+
       try {
         const data = await getPropertyById(id);
+
         if (!active) return;
+
         setProperty(data);
-        const fitting = data.rooms.find((room) => room.capacity >= Number(guests));
+
+        const fitting = data.rooms.find(
+          (room) => room.capacity >= Number(guests),
+        );
+
         setRoomId(String((fitting || data.rooms[0])?.id || ''));
       } catch (err) {
-        if (active) setError(getServerError(err, 'Не вдалося завантажити житло'));
+        if (active) {
+          setError(getServerError(err, 'Не вдалося завантажити житло'));
+        }
       } finally {
         if (active) setLoading(false);
       }
     }
 
     load();
+
     return () => {
       active = false;
     };
@@ -77,31 +103,65 @@ export default function PropertyPage() {
       navigate('/login', { state: { from: location } });
       return;
     }
-    if (nights === 0) {
-      setFormError('Оберіть дати заїзду та виїзду');
+
+    if (!checkIn || !checkOut || nights === 0) {
+      setFormError('Оберіть коректні дати заїзду та виїзду');
       return;
     }
+
+    if (checkIn < today) {
+      setFormError('Дата заїзду не може бути в минулому');
+      return;
+    }
+
     if (!selectedRoom) {
       setFormError('Оберіть номер');
       return;
     }
+
     if (selectedRoom.capacity < Number(guests)) {
       setFormError(`У цьому номері максимум ${selectedRoom.capacity} гостей`);
       return;
     }
 
+    if (!guestFirstName.trim() || !guestLastName.trim()) {
+      setFormError("Вкажіть ім'я та прізвище гостя");
+      return;
+    }
+
+    if (!guestEmail.trim()) {
+      setFormError('Вкажіть email гостя');
+      return;
+    }
+
+    if (!guestPhone.trim()) {
+      setFormError('Вкажіть номер телефону гостя');
+      return;
+    }
+
     setSaving(true);
+
     try {
       const result = await createPropertyBooking({
-        propertyId: property.id,
         roomId: selectedRoom.id,
         checkIn,
         checkOut,
         guests,
+        guestFirstName,
+        guestLastName,
+        guestEmail,
+        guestPhone,
+        wishes,
+        propertyName: property.name,
+        roomName: selectedRoom.name,
+        pricePerNight: selectedRoom.pricePerNight,
       });
+
       setBooking(result);
     } catch (err) {
-      setFormError(getServerError(err, 'Не вдалося створити бронювання'));
+      setFormError(
+        getServerError(err, 'Не вдалося створити бронювання'),
+      );
     } finally {
       setSaving(false);
     }
@@ -121,7 +181,10 @@ export default function PropertyPage() {
         <Link to="/stays" className={styles.backLink}>
           ← До списку житла
         </Link>
-        <div className={styles.alertError}>{error || 'Житло не знайдено'}</div>
+
+        <div className={styles.alertError}>
+          {error || 'Житло не знайдено'}
+        </div>
       </section>
     );
   }
@@ -134,7 +197,14 @@ export default function PropertyPage() {
 
       <div
         className={extra.hero}
-        style={{ background: getPlaceholderGradient(property.id) }}
+        style={{
+          backgroundImage: property.mainPhoto
+            ? `linear-gradient(rgba(0, 0, 0, 0.25), rgba(0, 0, 0, 0.25)), url("${property.mainPhoto}")`
+            : getPlaceholderGradient(property.id),
+          backgroundPosition: 'center',
+          backgroundSize: 'cover',
+          backgroundRepeat: 'no-repeat',
+        }}
       >
         {property.cityName}
       </div>
@@ -142,14 +212,17 @@ export default function PropertyPage() {
       <div className={styles.headerRow}>
         <div>
           <h1 className={styles.title}>{property.name}</h1>
+
           <p className={styles.subtitle}>
             {property.cityName}, {property.address}
           </p>
         </div>
+
         <div className={styles.metaRow}>
           <span className={styles.badge}>
             ★ {property.rating.toFixed(1).replace('.', ',')}
           </span>
+
           <span>{property.reviewsCount} відгуків</span>
         </div>
       </div>
@@ -163,6 +236,7 @@ export default function PropertyPage() {
 
           <div className={styles.box}>
             <h2 className={styles.boxTitle}>Зручності</h2>
+
             <div className={extra.amenities}>
               {property.amenities.map((item) => (
                 <span key={item} className={styles.badge}>
@@ -174,21 +248,28 @@ export default function PropertyPage() {
 
           <div className={styles.box}>
             <h2 className={styles.boxTitle}>Номери</h2>
+
             {property.rooms.map((room) => (
               <div key={room.id} className={extra.roomRow}>
                 <div>
                   <p className={extra.roomName}>{room.name}</p>
-                  <p className={extra.roomMeta}>До {room.capacity} гостей</p>
+                  <p className={extra.roomMeta}>
+                    До {room.capacity} гостей
+                  </p>
                 </div>
+
                 <div style={{ textAlign: 'right' }}>
                   <div className={styles.price}>
                     {formatPrice(room.pricePerNight)}
                     <span className={styles.priceSub}>за ніч</span>
                   </div>
+
                   <button
                     type="button"
                     className={
-                      String(room.id) === String(roomId) ? styles.button : styles.buttonSecondary
+                      String(room.id) === String(roomId)
+                        ? styles.button
+                        : styles.buttonSecondary
                     }
                     onClick={() => setRoomId(String(room.id))}
                   >
@@ -205,14 +286,26 @@ export default function PropertyPage() {
 
           {booking ? (
             <div className={styles.alertSuccess}>
-              <strong>Бронювання створено</strong>
+              <strong>Бронювання успішно створено!</strong>
+
+              {booking.bookingNumber && (
+                <p style={{ margin: '8px 0 0' }}>
+                  Номер бронювання: {booking.bookingNumber}
+                </p>
+              )}
+
               <p style={{ margin: '8px 0 0' }}>
                 {booking.propertyName}, {booking.roomName}
               </p>
+
               <p style={{ margin: '4px 0 0' }}>
                 {booking.checkIn} - {booking.checkOut}, ночей: {booking.nights}
               </p>
-              <p style={{ margin: '4px 0 12px' }}>Сума: {formatPrice(booking.totalPrice)}</p>
+
+              <p style={{ margin: '4px 0 12px' }}>
+                Сума: {formatPrice(booking.totalPrice)}
+              </p>
+
               <Link to="/account/bookings" className={styles.buttonSecondary}>
                 Мої бронювання
               </Link>
@@ -224,6 +317,7 @@ export default function PropertyPage() {
                   <label htmlFor="stay-checkin" className={styles.label}>
                     Заїзд
                   </label>
+
                   <input
                     id="stay-checkin"
                     type="date"
@@ -231,12 +325,15 @@ export default function PropertyPage() {
                     min={today}
                     value={checkIn}
                     onChange={(e) => setCheckIn(e.target.value)}
+                    required
                   />
                 </div>
+
                 <div className={styles.field}>
                   <label htmlFor="stay-checkout" className={styles.label}>
                     Виїзд
                   </label>
+
                   <input
                     id="stay-checkout"
                     type="date"
@@ -244,6 +341,7 @@ export default function PropertyPage() {
                     min={checkIn || today}
                     value={checkOut}
                     onChange={(e) => setCheckOut(e.target.value)}
+                    required
                   />
                 </div>
               </div>
@@ -252,6 +350,7 @@ export default function PropertyPage() {
                 <label htmlFor="stay-guests-count" className={styles.label}>
                   Гості
                 </label>
+
                 <select
                   id="stay-guests-count"
                   className={styles.select}
@@ -270,6 +369,7 @@ export default function PropertyPage() {
                 <label htmlFor="stay-room" className={styles.label}>
                   Номер
                 </label>
+
                 <select
                   id="stay-room"
                   className={styles.select}
@@ -284,15 +384,103 @@ export default function PropertyPage() {
                 </select>
               </div>
 
+              <h3 style={{ margin: '20px 0 10px' }}>
+                Дані гостя
+              </h3>
+
+              <div className={styles.field}>
+                <label htmlFor="guest-first-name" className={styles.label}>
+                  Ім'я
+                </label>
+
+                <input
+                  id="guest-first-name"
+                  type="text"
+                  className={styles.input}
+                  value={guestFirstName}
+                  onChange={(e) => setGuestFirstName(e.target.value)}
+                  maxLength={100}
+                  required
+                />
+              </div>
+
+              <div className={styles.field} style={{ marginTop: 12 }}>
+                <label htmlFor="guest-last-name" className={styles.label}>
+                  Прізвище
+                </label>
+
+                <input
+                  id="guest-last-name"
+                  type="text"
+                  className={styles.input}
+                  value={guestLastName}
+                  onChange={(e) => setGuestLastName(e.target.value)}
+                  maxLength={100}
+                  required
+                />
+              </div>
+
+              <div className={styles.field} style={{ marginTop: 12 }}>
+                <label htmlFor="guest-email" className={styles.label}>
+                  Email
+                </label>
+
+                <input
+                  id="guest-email"
+                  type="email"
+                  className={styles.input}
+                  value={guestEmail}
+                  onChange={(e) => setGuestEmail(e.target.value)}
+                  maxLength={256}
+                  required
+                />
+              </div>
+
+              <div className={styles.field} style={{ marginTop: 12 }}>
+                <label htmlFor="guest-phone" className={styles.label}>
+                  Телефон
+                </label>
+
+                <input
+                  id="guest-phone"
+                  type="tel"
+                  className={styles.input}
+                  value={guestPhone}
+                  onChange={(e) => setGuestPhone(e.target.value)}
+                  maxLength={30}
+                  required
+                />
+              </div>
+
+              <div className={styles.field} style={{ marginTop: 12 }}>
+                <label htmlFor="guest-wishes" className={styles.label}>
+                  Побажання (необов'язково)
+                </label>
+
+                <textarea
+                  id="guest-wishes"
+                  className={styles.input}
+                  value={wishes}
+                  onChange={(e) => setWishes(e.target.value)}
+                  rows={3}
+                />
+              </div>
+
               <div style={{ marginTop: 16 }}>
                 <div className={styles.summaryRow}>
                   <span>Ціна за ніч</span>
-                  <span>{selectedRoom ? formatPrice(selectedRoom.pricePerNight) : '-'}</span>
+                  <span>
+                    {selectedRoom
+                      ? formatPrice(selectedRoom.pricePerNight)
+                      : '-'}
+                  </span>
                 </div>
+
                 <div className={styles.summaryRow}>
                   <span>Ночей</span>
                   <span>{nights}</span>
                 </div>
+
                 <div className={styles.summaryTotal}>
                   <span>Разом</span>
                   <span>{formatPrice(total)}</span>
@@ -311,7 +499,9 @@ export default function PropertyPage() {
                 style={{ width: '100%', marginTop: 16 }}
                 disabled={saving}
               >
-                {saving ? 'Зачекайте...' : isAuth ? 'Забронювати' : 'Увійти, щоб забронювати'}
+                {saving
+                  ? 'Створюємо бронювання...'
+                  : 'Забронювати'}
               </button>
             </form>
           )}
