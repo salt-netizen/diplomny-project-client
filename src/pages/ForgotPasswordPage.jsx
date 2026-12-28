@@ -47,7 +47,7 @@ export default function ForgotPasswordPage() {
     <div className={styles.card}>
       <h1 className={styles.title}>Відновлення пароля</h1>
       <p className={styles.subtitle}>
-        Вкажіть електронну пошту, прив’язану до акаунта.
+        Вкажіть електронну пошту, прив’язану до акаунта
       </p>
 
       <form className={styles.form} onSubmit={handleSubmit} noValidate>

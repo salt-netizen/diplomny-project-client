@@ -91,7 +91,7 @@ export default function ResetPasswordPage() {
           Пароль успішно змінено
         </h1>
         <p className={styles.successText}>
-          Тепер ви можете увійти до акаунта з новим паролем.
+          Тепер ви можете увійти до акаунта з новим паролем
         </p>
 
         <svg
@@ -127,7 +127,7 @@ export default function ResetPasswordPage() {
       <div className={styles.card}>
         <h1 className={styles.title}>Створіть новий пароль</h1>
         <p className={styles.subtitle}>
-          Придумайте новий пароль для свого акаунта MERYDIAN.
+          Придумайте новий пароль для свого акаунта MERYDIAN
         </p>
 
         <form className={styles.form} onSubmit={handlePasswordSubmit} noValidate>
@@ -200,7 +200,7 @@ export default function ResetPasswordPage() {
   return (
     <div className={styles.card}>
       <h1 className={styles.title}>Підтвердження особи</h1>
-      <p className={styles.subtitle}>Ми надіслали код відновлення на {email}.</p>
+      <p className={styles.subtitle}>Ми надіслали код відновлення на {email}</p>
 
       <form className={styles.form} onSubmit={handleCodeSubmit} noValidate>
         <CodeInput
@@ -212,7 +212,7 @@ export default function ResetPasswordPage() {
           hasError={Boolean(codeError || serverError)}
         />
 
-        <p className={styles.hint}>Введіть код із 6 цифр. Код дійсний протягом 15 хвилин.</p>
+        <p className={styles.hint}>Введіть код із 6 цифр. Код дійсний протягом 15 хвилин</p>
 
         <button
           type="button"

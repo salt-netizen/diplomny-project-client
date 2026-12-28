@@ -67,6 +67,20 @@
   display: none;
 }
 
+.logout {
+  padding: 0;
+  background: none;
+  border: none;
+  font: inherit;
+  font-size: 1rem;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.logout:hover {
+  color: var(--color-text-muted);
+}
+
 @media (max-width: 767px) {
   .header {
     justify-content: space-between;
@@ -116,8 +130,10 @@
   }
 
   .menu a,
-  .mobileItem {
+  .mobileItem,
+  .logout {
     padding: var(--space-3) 0;
+    text-align: left;
   }
 
   .icon {

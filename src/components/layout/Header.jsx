@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
+import { getRoleHome } from '../../routes/roleHome.js';
 import styles from './Header.module.css';
 
 const links = [
@@ -10,7 +11,7 @@ const links = [
 ];
 
 export default function Header() {
-  const { isAuth, logout } = useAuth();
+  const { user, isAuth, logout } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
   const navigate = useNavigate();
 
@@ -58,10 +59,11 @@ export default function Header() {
         </div>
 
         <div className={styles.right}>
-          <Link to="/help" className={styles.help} onClick={closeMenu}>
-            Довідка
-          </Link>
-          <Link to="/account" className={styles.cabinet} onClick={closeMenu}>
+          <Link
+            to={isAuth ? getRoleHome(user) : '/account'}
+            className={styles.cabinet}
+            onClick={closeMenu}
+          >
             Кабінет
           </Link>
           <Link
@@ -84,7 +86,7 @@ export default function Header() {
             </svg>
           </Link>
           {isAuth ? (
-            <button type="button" className={styles.mobileItem} onClick={handleLogout}>
+            <button type="button" className={styles.logout} onClick={handleLogout}>
               Вийти
             </button>
           ) : (
