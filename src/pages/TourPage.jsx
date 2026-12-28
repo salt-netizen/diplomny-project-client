@@ -102,7 +102,7 @@ export default function TourPage() {
               {TOUR_TYPE_LABELS[tour.type] || tour.type}
             </span>
             {tour.city?.name && <span>{tour.city.name}</span>}
-            <span>Тривалість: {tour.durationDays} дн.</span>
+            <span>Тривалість: {tour.durationDays} дні</span>
             {Number(tour.rating) > 0 && (
               <span>
                 ★ {tour.rating} ({tour.reviewsCount})
@@ -231,7 +231,7 @@ export default function TourPage() {
           {!isAuth ? (
             <>
               <div className={styles.alertInfo}>
-                Для оформлення бронювання потрібно увійти в акаунт.
+                Для оформлення бронювання потрібно увійти в акаунт
               </div>
               <Link
                 to="/login"
