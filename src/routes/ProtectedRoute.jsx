@@ -13,7 +13,11 @@ export default function ProtectedRoute({ allowedRoles }) {
   }
 
   const role = user?.role?.toLowerCase();
-  if (allowedRoles && !allowedRoles.includes(role)) {
+  // Власник житла може мати role = Client з прапорцем isOwner
+  const isAllowed =
+    allowedRoles?.includes(role) || (user?.isOwner && allowedRoles?.includes('owner'));
+
+  if (allowedRoles && !isAllowed) {
     return <Navigate to={getRoleHome(user)} replace />;
   }
 

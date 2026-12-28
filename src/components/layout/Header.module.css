@@ -63,7 +63,8 @@
 }
 
 .burger,
-.mobileItem {
+.mobileItem,
+.mobileProfile {
   display: none;
 }
 
@@ -138,6 +139,16 @@
 
   .icon {
     display: none;
+  }
+
+  .mobileProfile {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .menu {
+    max-height: calc(100vh - 72px);
+    overflow-y: auto;
   }
 
   .mobileItem {

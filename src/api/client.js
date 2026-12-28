@@ -22,7 +22,8 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401 && getToken()) {
+    // skipAuthLogout: запит сам обробляє 401 і не повинен завершувати сесію
+    if (error.response?.status === 401 && getToken() && !error.config?.skipAuthLogout) {
       removeToken();
       window.dispatchEvent(new Event('auth:unauthorized'));
     }

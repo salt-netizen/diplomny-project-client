@@ -98,6 +98,17 @@ export function AuthProvider({ children }) {
     return res.data;
   };
 
+  // Часткове оновлення: відповідь /users/me не містить isOwner / isClient
+  const updateUser = (patch) => {
+    setUser((current) => (current ? { ...current, ...patch } : current));
+  };
+
+  const refreshUser = async () => {
+    const res = await api.get('/auth/me', { skipAuthLogout: true });
+    setUser(res.data);
+    return res.data;
+  };
+
   const logout = () => {
     removeToken();
     setUser(null);
@@ -113,6 +124,8 @@ export function AuthProvider({ children }) {
     resendCode,
     forgotPassword,
     resetPassword,
+    updateUser,
+    refreshUser,
     logout,
   };
 
