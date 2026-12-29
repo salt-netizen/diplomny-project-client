@@ -1,0 +1,39 @@
+.title {
+  margin: 0;
+  font-size: 1.625rem;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  color: var(--color-title);
+}
+
+.body {
+  margin-top: 24px;
+  line-height: 1.4;
+}
+
+.body p {
+  margin: 6px 0 0;
+}
+
+.body a {
+  text-decoration: underline;
+}
+
+.heading {
+  margin: 22px 0 0;
+  font-family: var(--font-main);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+@media (min-width: 768px) {
+  .title {
+    font-size: 2rem;
+  }
+
+  .body p {
+    text-align: justify;
+  }
+}
