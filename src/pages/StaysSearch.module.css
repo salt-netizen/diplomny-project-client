@@ -1,0 +1,367 @@
+.page {
+  padding-top: 24px;
+  padding-bottom: 40px;
+}
+
+.title {
+  margin: 0 0 30px;
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+  color: var(--color-title);
+}
+
+.search {
+  display: grid;
+  gap: 18px;
+}
+
+.layout {
+  display: grid;
+  gap: 24px;
+  margin-top: 28px;
+}
+
+.panel {
+  padding: 18px 22px;
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius);
+}
+
+.panelHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.panelTitle,
+.found {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--color-title);
+}
+
+.toggle,
+.reset {
+  padding: 4px 0;
+  border: none;
+  background: none;
+  font-weight: 600;
+  text-decoration: underline;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.groups {
+  display: none;
+}
+
+.groupsOpen {
+  display: block;
+}
+
+.group {
+  margin: 22px 0 0;
+  padding: 0;
+  border: none;
+}
+
+.groupTitle {
+  margin-bottom: 10px;
+  padding: 0;
+  font-weight: 700;
+  color: var(--color-title);
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 5px 0;
+  font-size: 0.9375rem;
+  cursor: pointer;
+}
+
+.option input {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  border: 1px solid var(--color-accent);
+  border-radius: 4px;
+  appearance: none;
+  background: var(--color-bg) center / 18px no-repeat;
+  cursor: pointer;
+}
+
+.option input:checked {
+  border-color: var(--color-brand);
+  background-color: var(--color-brand);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+}
+
+.option input:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
+.reset {
+  margin-top: 20px;
+}
+
+.results {
+  min-width: 0;
+}
+
+.resultsHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.sort {
+  width: 100%;
+  height: 56px;
+  padding: 0 44px 0 24px;
+  border: 1px solid var(--color-accent);
+  border-radius: 28px;
+  appearance: none;
+  background: var(--color-bg)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233b3a67' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")
+    right 18px center / 18px no-repeat;
+  font-size: 0.875rem;
+  color: var(--color-title);
+  cursor: pointer;
+}
+
+.error {
+  margin: 0;
+  color: var(--color-error);
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 30px;
+  padding: 40px 0;
+  font-family: var(--font-title);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  text-align: center;
+  color: var(--color-placeholder);
+}
+
+.empty svg {
+  width: 100px;
+  height: 100px;
+  color: var(--color-brand);
+}
+
+.empty p {
+  margin: 0;
+}
+
+.card {
+  display: grid;
+  overflow: hidden;
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius);
+}
+
+.card + .card {
+  margin-top: 20px;
+}
+
+.media {
+  position: relative;
+  min-height: 200px;
+}
+
+.media img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.info {
+  min-width: 0;
+  padding: 18px 20px 0;
+}
+
+.name {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--color-title);
+}
+
+.place,
+.type,
+.free {
+  margin: 6px 0 0;
+}
+
+.place {
+  color: var(--color-text-muted);
+}
+
+.type {
+  margin-top: 14px;
+}
+
+.free {
+  font-weight: 500;
+  color: var(--color-success);
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px 20px 20px;
+}
+
+.score {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.9375rem;
+  color: var(--color-text-muted);
+}
+
+.rating {
+  padding: 5px 18px;
+  border-radius: 14px;
+  background: var(--color-accent);
+  font-family: var(--font-title);
+  font-size: 1rem;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--color-title);
+}
+
+.price {
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--color-title);
+}
+
+.total {
+  margin: 2px 0 0;
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+}
+
+.open {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 50px;
+  padding: 0 28px;
+  border-radius: 25px;
+  background: var(--color-brand);
+  font-family: var(--font-title);
+  font-weight: 600;
+  color: var(--color-on-primary);
+}
+
+.open:hover {
+  background: var(--color-brand-hover);
+}
+
+@media (min-width: 768px) {
+  .page {
+    padding-top: 44px;
+    padding-bottom: 64px;
+  }
+
+  .title {
+    margin-bottom: 40px;
+    font-size: 2rem;
+  }
+
+  .search {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 14px;
+  }
+
+  .sort {
+    width: 300px;
+  }
+
+  .empty {
+    padding: 70px 0;
+    font-size: 1.375rem;
+  }
+
+  .empty svg {
+    width: 121px;
+    height: 121px;
+  }
+
+  .card {
+    grid-template-columns: 240px minmax(0, 1fr) auto;
+    min-height: 220px;
+  }
+
+  .info {
+    padding: 24px 12px 24px 24px;
+  }
+
+  .side {
+    align-items: flex-end;
+    justify-content: space-between;
+    padding: 24px 24px 24px 12px;
+    text-align: right;
+  }
+}
+
+@media (min-width: 1200px) {
+  .title {
+    font-size: clamp(2rem, 2.3vw, 2.75rem);
+  }
+
+  .search {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .layout {
+    grid-template-columns: clamp(280px, 19.8vw, 380px) minmax(0, 1fr);
+    align-items: start;
+    gap: 30px;
+    margin-top: 40px;
+  }
+
+  .panel {
+    padding: 28px 30px 34px;
+  }
+
+  .toggle {
+    display: none;
+  }
+
+  .groups {
+    display: block;
+  }
+
+  .card {
+    grid-template-columns: clamp(240px, 19vw, 340px) minmax(0, 1fr) auto;
+  }
+
+  .name {
+    font-size: 1.375rem;
+  }
+}
