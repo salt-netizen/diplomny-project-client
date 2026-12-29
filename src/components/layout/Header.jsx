@@ -1,20 +1,26 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
-import { getRoleHome } from '../../routes/roleHome.js';
+import Logo from './Logo.jsx';
 import ProfileMenu from './ProfileMenu.jsx';
 import { getProfileLinks } from './profileLinks.js';
 import styles from './Header.module.css';
 
 const links = [
-  { to: '/stays', label: 'Житло' },
-  { to: '/search', label: 'Напрями' },
-  { to: '/account/bookings', label: 'Мої бронювання' },
+  { to: '/stays', label: 'Житло', sections: ['/stays', '/property'] },
+  { to: '/search', label: 'Напрями', sections: ['/search', '/tour'] },
+  { to: '/account/bookings', label: 'Мої бронювання', sections: ['/account/bookings'] },
 ];
 
+function isActiveLink(link, pathname) {
+  if (pathname === '/') return link.to === '/stays';
+  return link.sections.some((path) => pathname === path || pathname.startsWith(`${path}/`));
+}
+
 export default function Header() {
-  const { user, isAuth, logout } = useAuth();
+  const { user, isAuth, loading, logout } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
+  const { pathname } = useLocation();
   const navigate = useNavigate();
 
   const closeMenu = () => setMenuOpen(false);
@@ -27,9 +33,56 @@ export default function Header() {
 
   return (
     <header className={styles.header}>
-      <Link to="/" className={styles.logo} onClick={closeMenu}>
-        MERYDIAN
-      </Link>
+      <Logo onClick={closeMenu} />
+
+      <nav className={`${styles.menu} ${menuOpen ? styles.menuOpen : ''}`}>
+        {links.map((link) => (
+          <Link
+            key={link.to}
+            to={link.to}
+            className={
+              isActiveLink(link, pathname) ? `${styles.link} ${styles.active}` : styles.link
+            }
+            onClick={closeMenu}
+          >
+            {link.label}
+          </Link>
+        ))}
+
+        {isAuth && (
+          <div className={styles.mobileProfile}>
+            {getProfileLinks(user)
+              .filter((item) => item.to !== '/account/bookings')
+              .map((item) => (
+                <Link key={item.to} to={item.to} className={styles.link} onClick={closeMenu}>
+                  {item.label}
+                </Link>
+              ))}
+            <Link to="/help" className={styles.link} onClick={closeMenu}>
+              Довідка
+            </Link>
+            <button type="button" className={styles.logout} onClick={handleLogout}>
+              Вийти з акаунта
+            </button>
+          </div>
+        )}
+      </nav>
+
+      <div className={styles.right}>
+        {isAuth && (
+          <>
+            <Link to="/help" className={styles.help}>
+              Довідка
+            </Link>
+            <ProfileMenu user={user} onLogout={handleLogout} />
+          </>
+        )}
+        {!isAuth && !loading && (
+          <Link to="/login" className={styles.login} onClick={closeMenu}>
+            Авторизуватись
+          </Link>
+        )}
+      </div>
 
       <button
         type="button"
@@ -47,64 +100,9 @@ export default function Header() {
           strokeWidth="2"
           strokeLinecap="round"
         >
-          {menuOpen ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
+          {menuOpen ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M2 4h20M2 12h20M2 20h20" />}
         </svg>
       </button>
-
-      <nav className={`${styles.menu} ${menuOpen ? styles.menuOpen : ''}`}>
-        <div className={styles.links}>
-          {links.map((link) => (
-            <Link key={link.label} to={link.to} onClick={closeMenu}>
-              {link.label}
-            </Link>
-          ))}
-        </div>
-
-        <div className={styles.right}>
-          <Link
-            to={isAuth ? getRoleHome(user) : '/account'}
-            className={styles.cabinet}
-            onClick={closeMenu}
-          >
-            Кабінет
-          </Link>
-          {isAuth ? (
-            <>
-              <ProfileMenu user={user} onLogout={handleLogout} />
-              <div className={styles.mobileProfile}>
-                {getProfileLinks(user).map((item) => (
-                  <Link key={item.to} to={item.to} onClick={closeMenu}>
-                    {item.label}
-                  </Link>
-                ))}
-                <button type="button" className={styles.logout} onClick={handleLogout}>
-                  Вийти з акаунта
-                </button>
-              </div>
-            </>
-          ) : (
-            <>
-              <Link to="/login" className={styles.icon} aria-label="Увійти" onClick={closeMenu}>
-              <svg
-                width="26"
-                height="26"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.6"
-                strokeLinecap="round"
-              >
-                <circle cx="12" cy="8" r="4" />
-                <path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" />
-              </svg>
-              </Link>
-              <Link to="/login" className={styles.mobileItem} onClick={closeMenu}>
-                Увійти
-              </Link>
-            </>
-          )}
-        </div>
-      </nav>
     </header>
   );
 }

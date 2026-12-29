@@ -470,7 +470,7 @@ export default function BookingPage() {
           </div>
           <div className={styles.summaryRow}>
             <span>Тривалість</span>
-            <span>{tour.durationDays} дн.</span>
+            <span>{tour.durationDays} дні</span>
           </div>
           <div className={styles.summaryRow}>
             <span>Ціна за 1 особу</span>
