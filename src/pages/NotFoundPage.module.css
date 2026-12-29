@@ -1,0 +1,47 @@
+.content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.code {
+  margin: 40px 0 0;
+  font-size: 4rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--color-title);
+}
+
+.text {
+  margin: 24px 0 0;
+  font-family: var(--font-title);
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--color-placeholder);
+}
+
+.button {
+  display: flex;
+  align-items: center;
+  height: 53px;
+  margin-top: 40px;
+  padding: 0 32px;
+  border-radius: 27px;
+  background: var(--color-brand);
+  font-family: var(--font-title);
+  font-weight: 600;
+  color: var(--color-on-primary);
+}
+
+.button:hover {
+  background: var(--color-brand-hover);
+}
+
+@media (min-width: 768px) {
+  .text {
+    margin-top: 32px;
+    font-size: 1.5rem;
+  }
+}
