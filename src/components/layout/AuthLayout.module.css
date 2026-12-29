@@ -61,8 +61,6 @@
   }
 
   .main {
-    align-items: flex-start;
-    padding: var(--space-6) var(--space-4);
-    background: var(--color-mobile-bg);
+    padding: 60px 9px;
   }
 }
