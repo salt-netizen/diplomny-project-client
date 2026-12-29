@@ -19,6 +19,8 @@ import AccountPage from './pages/AccountPage.jsx';
 import OwnerCabinet from './pages/account/OwnerCabinet.jsx';
 import ManagerCabinet from './pages/account/ManagerCabinet.jsx';
 import AdminCabinet from './pages/account/AdminCabinet.jsx';
+import TermsPage from './pages/TermsPage.jsx';
+import PrivacyPage from './pages/PrivacyPage.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
 
 export default function App() {
@@ -40,6 +42,8 @@ export default function App() {
         <Route path="/property/:id" element={<PropertyPage />} />
         <Route path="/property/:id/reviews" element={<PropertyReviewsPage />} />
         <Route path="/tour/:id" element={<TourPage />} />
+        <Route path="/terms" element={<TermsPage />} />
+        <Route path="/privacy" element={<PrivacyPage />} />
 
       <Route element={<ProtectedRoute />}>
         <Route path="/booking/:type/:id" element={<BookingPage />} />
