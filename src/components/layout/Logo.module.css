@@ -1,0 +1,39 @@
+.logo {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 13px;
+  font-family: var(--font-title);
+  font-size: 1.625rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--color-on-primary);
+}
+
+.emblem {
+  width: 45px;
+  height: 52px;
+}
+
+.small {
+  font-size: 1.0625rem;
+}
+
+.small .emblem {
+  width: 34px;
+  height: 40px;
+}
+
+@media (max-width: 767px) {
+  .logo,
+  .small {
+    gap: 9px;
+    font-size: 1.1875rem;
+  }
+
+  .emblem,
+  .small .emblem {
+    width: 29px;
+    height: 34px;
+  }
+}

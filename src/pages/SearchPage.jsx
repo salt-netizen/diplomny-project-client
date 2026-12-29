@@ -185,7 +185,7 @@ export default function SearchPage() {
         <p className={styles.subtitle}>Завантаження турів...</p>
       ) : filteredTours.length === 0 ? (
         <div className={styles.empty}>
-          Опублікованих турів за обраними параметрами не знайдено.
+          Опублікованих турів за обраними параметрами не знайдено
         </div>
       ) : (
         <div className={styles.grid}>
@@ -209,7 +209,7 @@ export default function SearchPage() {
                       {TOUR_TYPE_LABELS[tour.type] || tour.type}
                     </span>
                     {tour.city?.name && <span>{tour.city.name}</span>}
-                    <span>{tour.durationDays} дн.</span>
+                    <span>{tour.durationDays} дні</span>
                     {Number(tour.rating) > 0 && <span>★ {tour.rating}</span>}
                   </div>
 

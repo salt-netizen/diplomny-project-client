@@ -3,12 +3,24 @@
 }
 
 .trigger {
-  display: flex;
-  padding: 0;
-  background: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-width: 175px;
+  height: 48px;
+  padding: 0 18px;
+  background: var(--color-bg);
   border: none;
-  border-radius: 50%;
+  border-radius: var(--radius-pill);
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-brand);
   cursor: pointer;
+}
+
+.trigger:hover {
+  background: var(--color-surface);
 }
 
 .dropdown {
@@ -18,20 +30,20 @@
   z-index: 1000;
   display: flex;
   flex-direction: column;
-  width: 260px;
-  max-height: calc(100vh - 100px);
+  width: 270px;
+  max-height: calc(100vh - 110px);
   overflow-y: auto;
-  padding: var(--space-3);
+  padding: var(--space-4);
   background: var(--color-bg);
-  border: 1px solid var(--color-line);
-  border-radius: 12px;
-  box-shadow: 0 12px 32px rgb(0 0 0 / 12%);
+  border: 1px solid var(--color-accent);
+  border-radius: 24px;
+  box-shadow: 0 12px 32px rgb(36 35 74 / 18%);
 }
 
 .name,
 .email {
   margin: 0;
-  padding: 0 var(--space-2);
+  padding: 0 var(--space-3);
   overflow-wrap: anywhere;
 }
 
@@ -42,22 +54,24 @@
 .email {
   margin-bottom: var(--space-2);
   padding-bottom: var(--space-3);
-  border-bottom: 1px solid var(--color-line);
+  border-bottom: 1px solid var(--color-accent);
+  font-family: var(--font-main);
   font-size: 0.8125rem;
   color: var(--color-text-muted);
 }
 
-.dropdown .item,
+.item,
 .logout {
-  padding: var(--space-2);
-  border-radius: var(--radius);
+  padding: 9px var(--space-3);
+  border-radius: var(--radius-pill);
+  font-family: var(--font-main);
   font-size: 0.9375rem;
   color: var(--color-text);
 }
 
 .item:hover,
 .logout:hover {
-  background: var(--color-soft);
+  background: var(--color-surface);
 }
 
 .logout {
@@ -69,7 +83,7 @@
   cursor: pointer;
 }
 
-@media (max-width: 767px) {
+@media (max-width: 1023px) {
   .root {
     display: none;
   }

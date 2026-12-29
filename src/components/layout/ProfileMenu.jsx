@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import Avatar from '../cabinet/Avatar.jsx';
 import { getProfileLinks } from './profileLinks.js';
 import styles from './ProfileMenu.module.css';
 
@@ -11,7 +10,6 @@ export default function ProfileMenu({ user, onLogout }) {
   const { pathname } = useLocation();
   const [openedAt, setOpenedAt] = useState(pathname);
 
-  // Закриваємо меню після переходу на іншу сторінку
   if (openedAt !== pathname) {
     setOpenedAt(pathname);
     setOpen(false);
@@ -43,11 +41,24 @@ export default function ProfileMenu({ user, onLogout }) {
         ref={buttonRef}
         type="button"
         className={styles.trigger}
-        aria-label="Меню профілю"
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
       >
-        <Avatar user={user} size={36} />
+        <svg
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="7" r="4" />
+          <path d="M4 21v-2a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v2" />
+        </svg>
+        Кабінет
       </button>
 
       {open && (
