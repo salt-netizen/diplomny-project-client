@@ -159,6 +159,9 @@ export default function AuthForm({ mode }) {
         noValidate
       >
         {!isLogin && (
+          <p className={styles.label}>Як ви плануєте користуватися MERYDIAN?</p>
+        )}
+        {!isLogin && (
           <div
             className={styles.roles}
             role="radiogroup"

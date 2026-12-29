@@ -1,49 +1,48 @@
 .code {
   display: flex;
   justify-content: center;
-  gap: var(--space-3);
+  gap: 8px;
 }
 
 .digit,
 .digitError {
-  width: 58px;
-  height: 64px;
-  text-align: center;
-  font-size: 1.5rem;
-  font-weight: 600;
-  color: var(--color-dark);
+  width: 46px;
+  min-width: 0;
+  height: 58px;
+  padding: 0;
+  border: 1px solid var(--color-accent);
+  border-radius: 12px;
   background: var(--color-bg);
-  border: 1px solid var(--color-border);
-  border-radius: 8px;
+  font-size: 1.375rem;
+  font-weight: 600;
+  text-align: center;
+  color: var(--color-title);
 }
 
 .digit:placeholder-shown,
 .digitError:placeholder-shown {
-  background:
-    linear-gradient(var(--color-text-muted), var(--color-text-muted)) center / 18px 1px no-repeat,
-    var(--color-bg);
+  background: linear-gradient(#6d7075, #6d7075) center / 22px 1.5px no-repeat var(--color-bg);
 }
 
 .digit:focus,
 .digitError:focus {
-  outline: none;
-  border-color: var(--color-dark);
-  box-shadow: 0 0 0 3px var(--color-surface);
+  outline: 2px solid var(--color-accent);
+  outline-offset: -1px;
 }
 
 .digitError {
   border-color: var(--color-error);
 }
 
-@media (max-width: 767px) {
+@media (min-width: 768px) {
   .code {
-    gap: var(--space-2);
+    gap: 12px;
   }
 
   .digit,
   .digitError {
-    width: 44px;
-    height: 52px;
-    font-size: 1.25rem;
+    width: 58px;
+    height: 64px;
+    font-size: 1.5rem;
   }
 }
