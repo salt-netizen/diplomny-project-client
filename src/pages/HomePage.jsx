@@ -13,9 +13,7 @@ registerLocale('uk', uk);
 const guestOptions = [1, 2, 3, 4, 5, 6];
 
 function guestsLabel(count) {
-  if (count === 1) return '1 гість';
-  if (count < 5) return `${count} гості`;
-  return `${count} гостей`;
+  return count === 1 ? '1 дорослий · 1 номер' : `${count} дорослих · 1 номер`;
 }
 
 function Icon({ size = 38, width = 1.8, children }) {
