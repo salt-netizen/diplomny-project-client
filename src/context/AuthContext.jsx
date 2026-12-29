@@ -1,4 +1,3 @@
-
 import { createContext, useContext, useEffect, useState } from 'react';
 import api, { getToken, setToken, removeToken } from '../api/client.js';
 
@@ -9,17 +8,26 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(Boolean(getToken()));
 
   useEffect(() => {
-    if (!getToken()) return;
+    if (!getToken()) {
+      setLoading(false);
+      return;
+    }
 
     api
       .get('/auth/me')
       .then((res) => setUser(res.data))
-      .catch(() => removeToken())
+      .catch(() => {
+        removeToken();
+        setUser(null);
+      })
       .finally(() => setLoading(false));
   }, []);
 
   useEffect(() => {
-    const handleUnauthorized = () => setUser(null);
+    const handleUnauthorized = () => {
+      removeToken();
+      setUser(null);
+    };
 
     window.addEventListener('auth:unauthorized', handleUnauthorized);
 
@@ -37,7 +45,7 @@ export function AuthProvider({ children }) {
 
   const login = async (email, password) => {
     const res = await api.post('/auth/login', {
-      email,
+      email: email.trim().toLowerCase(),
       password,
     });
 
@@ -45,29 +53,19 @@ export function AuthProvider({ children }) {
     return res.data.user;
   };
 
-  // Реєстрація з передаванням типу акаунта
-  const register = async ({
-    email,
-    password,
-    firstName,
-    lastName,
-    accountType,
-  }) => {
+  const register = async ({ email, password, accountType }) => {
     const res = await api.post('/auth/register', {
-      email,
+      email: email.trim().toLowerCase(),
       password,
-      firstName,
-      lastName,
       accountType,
     });
 
-    saveSession(res.data);
-    return res.data.user;
+    return res.data;
   };
 
   const confirmContact = async (contact, code) => {
     const res = await api.post('/auth/verify-email', {
-      email: contact,
+      email: contact.trim().toLowerCase(),
       code,
     });
 
@@ -75,14 +73,16 @@ export function AuthProvider({ children }) {
   };
 
   const resendCode = async (contact) => {
-    await api.post('/auth/resend-verification', {
-      email: contact,
+    const res = await api.post('/auth/resend-verification', {
+      email: contact.trim().toLowerCase(),
     });
+
+    return res.data;
   };
 
   const forgotPassword = async (email) => {
     const res = await api.post('/auth/forgot-password', {
-      email,
+      email: email.trim().toLowerCase(),
     });
 
     return res.data;
@@ -90,7 +90,7 @@ export function AuthProvider({ children }) {
 
   const resetPassword = async (email, code, newPassword) => {
     const res = await api.post('/auth/reset-password', {
-      email,
+      email: email.trim().toLowerCase(),
       code,
       newPassword,
     });
@@ -98,13 +98,15 @@ export function AuthProvider({ children }) {
     return res.data;
   };
 
-  // Часткове оновлення: відповідь /users/me не містить isOwner / isClient
   const updateUser = (patch) => {
     setUser((current) => (current ? { ...current, ...patch } : current));
   };
 
   const refreshUser = async () => {
-    const res = await api.get('/auth/me', { skipAuthLogout: true });
+    const res = await api.get('/auth/me', {
+      skipAuthLogout: true,
+    });
+
     setUser(res.data);
     return res.data;
   };

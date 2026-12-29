@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
@@ -10,9 +9,21 @@ const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const passwordPattern = /^(?=.*[a-zа-яіїєґ])(?=.*[A-ZА-ЯІЇЄҐ])(?=.*\d).{8,}$/;
 
 const roleOptions = [
-  { value: 'guest', label: 'Шукаю житло' },
-  { value: 'host', label: 'Здаю житло' },
-  { value: 'both', label: 'І те, і те' },
+  {
+    value: 'guest',
+    label: 'Шукаю житло',
+    description: 'Бронюю помешкання для подорожей',
+  },
+  {
+    value: 'host',
+    label: 'Здаю житло',
+    description: 'Розміщую свої помешкання',
+  },
+  {
+    value: 'both',
+    label: 'І те, і те',
+    description: 'Бронюю та здаю помешкання',
+  },
 ];
 
 const accountTypeMap = {
@@ -23,9 +34,12 @@ const accountTypeMap = {
 
 export default function AuthForm({ mode }) {
   const isLogin = mode === 'login';
+
   const { login, register: registerUser } = useAuth();
+
   const navigate = useNavigate();
   const location = useLocation();
+
   const [serverError, setServerError] = useState('');
 
   const {
@@ -36,7 +50,9 @@ export default function AuthForm({ mode }) {
     formState: { errors, isSubmitting },
   } = useForm({
     mode: 'onTouched',
-    defaultValues: { role: 'guest' },
+    defaultValues: {
+      role: 'guest',
+    },
   });
 
   const onSubmit = async (data) => {
@@ -54,27 +70,29 @@ export default function AuthForm({ mode }) {
           from ? from.pathname + from.search : '/account',
           { replace: true },
         );
-      } else {
-        const accountType = accountTypeMap[data.role];
 
-        if (!accountType) {
-          setServerError('Оберіть тип акаунта');
-          return;
-        }
-
-        await registerUser({
-          email,
-          password: data.password,
-          firstName: data.firstName.trim(),
-          lastName: data.lastName.trim(),
-          accountType,
-        });
-
-        navigate('/register/confirm', {
-          state: { contact: email },
-          replace: true,
-        });
+        return;
       }
+
+      const accountType = accountTypeMap[data.role];
+
+      if (!accountType) {
+        setServerError('Оберіть тип акаунта');
+        return;
+      }
+
+      await registerUser({
+        email,
+        password: data.password,
+        accountType,
+      });
+
+      navigate('/register/confirm', {
+        state: {
+          contact: email,
+        },
+        replace: true,
+      });
     } catch (error) {
       const status = error.response?.status;
 
@@ -106,7 +124,10 @@ export default function AuthForm({ mode }) {
         serverText.startsWith('Спочатку підтвердіть')
       ) {
         navigate('/register/confirm', {
-          state: { contact: email, resendNow: true },
+          state: {
+            contact: email,
+            resendNow: true,
+          },
         });
 
         return;
@@ -148,67 +169,17 @@ export default function AuthForm({ mode }) {
                 <input
                   type="radio"
                   value={option.value}
-                  {...register('role')}
+                  {...register('role', {
+                    required: 'Оберіть тип акаунта',
+                  })}
                 />
-                <span>{option.label}</span>
+
+                <span>
+                  <strong>{option.label}</strong>
+                  <small>{option.description}</small>
+                </span>
               </label>
             ))}
-          </div>
-        )}
-
-        {!isLogin && (
-          <div className={styles.row}>
-            <div className={styles.field}>
-              <label htmlFor="firstName" className={styles.label}>
-                Ім'я
-              </label>
-
-              <input
-                id="firstName"
-                autoComplete="given-name"
-                placeholder="Введіть ім'я"
-                className={errors.firstName ? styles.inputError : styles.input}
-                {...register('firstName', {
-                  required: "Вкажіть ім'я",
-                  maxLength: {
-                    value: 100,
-                    message: 'Не більше 100 символів',
-                  },
-                })}
-              />
-
-              {errors.firstName && (
-                <p className={styles.error}>
-                  {errors.firstName.message}
-                </p>
-              )}
-            </div>
-
-            <div className={styles.field}>
-              <label htmlFor="lastName" className={styles.label}>
-                Прізвище
-              </label>
-
-              <input
-                id="lastName"
-                autoComplete="family-name"
-                placeholder="Введіть прізвище"
-                className={errors.lastName ? styles.inputError : styles.input}
-                {...register('lastName', {
-                  required: 'Вкажіть прізвище',
-                  maxLength: {
-                    value: 100,
-                    message: 'Не більше 100 символів',
-                  },
-                })}
-              />
-
-              {errors.lastName && (
-                <p className={styles.error}>
-                  {errors.lastName.message}
-                </p>
-              )}
-            </div>
           </div>
         )}
 
@@ -221,13 +192,17 @@ export default function AuthForm({ mode }) {
             id="email"
             type="email"
             autoComplete="email"
-            placeholder="name@email.com"
+            placeholder="Введіть email"
             className={errors.email ? styles.inputError : styles.input}
             {...register('email', {
-              required: 'Вкажіть email',
+              required: 'Вкажіть електронну пошту',
               pattern: {
                 value: emailPattern,
-                message: 'Введіть коректний email',
+                message: 'Введіть коректну електронну пошту',
+              },
+              maxLength: {
+                value: 256,
+                message: 'Email не може перевищувати 256 символів',
               },
             })}
           />
@@ -252,12 +227,19 @@ export default function AuthForm({ mode }) {
             className={errors.password ? styles.inputError : styles.input}
             {...register('password', {
               required: 'Вкажіть пароль',
-              pattern: isLogin
-                ? undefined
+              ...(isLogin
+                ? {}
                 : {
-                    value: passwordPattern,
-                    message: 'Мінімум 8 символів, велика і мала літера та цифра',
-                  },
+                    pattern: {
+                      value: passwordPattern,
+                      message:
+                        'Мінімум 8 символів, велика і мала літера та цифра',
+                    },
+                    maxLength: {
+                      value: 100,
+                      message: 'Пароль не може перевищувати 100 символів',
+                    },
+                  }),
             })}
           />
 
@@ -285,7 +267,8 @@ export default function AuthForm({ mode }) {
               {...register('confirmPassword', {
                 required: 'Повторіть пароль',
                 validate: (value) =>
-                  value === watch('password') || 'Паролі не збігаються',
+                  value === watch('password') ||
+                  'Паролі не збігаються',
               })}
             />
 
@@ -319,7 +302,8 @@ export default function AuthForm({ mode }) {
               />
 
               <span>
-                Погоджуюся з <Link to="/terms">Умовами користування</Link> та{' '}
+                Погоджуюся з{' '}
+                <Link to="/terms">Умовами користування</Link> та{' '}
                 <Link to="/privacy">Політикою конфіденційності</Link>
               </span>
             </label>

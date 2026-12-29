@@ -9,7 +9,9 @@ const RESEND_SECONDS = 30;
 
 export default function ResetPasswordPage() {
   const location = useLocation();
+
   const { resetPassword, forgotPassword } = useAuth();
+
   const email = location.state?.email;
 
   const [step, setStep] = useState('code');
@@ -24,7 +26,12 @@ export default function ResetPasswordPage() {
 
   useEffect(() => {
     if (step !== 'code' || seconds === 0) return;
-    const timer = setTimeout(() => setSeconds((value) => value - 1), 1000);
+
+    const timer = setTimeout(
+      () => setSeconds((value) => value - 1),
+      1000,
+    );
+
     return () => clearTimeout(timer);
   }, [step, seconds]);
 
@@ -34,10 +41,12 @@ export default function ResetPasswordPage() {
 
   const handleCodeSubmit = (event) => {
     event.preventDefault();
+
     if (!/^\d{6}$/.test(code)) {
       setCodeError('Введіть усі 6 цифр коду');
       return;
     }
+
     setCodeError('');
     setServerError('');
     setStep('password');
@@ -46,21 +55,28 @@ export default function ResetPasswordPage() {
   const handleResend = async () => {
     setCodeError('');
     setServerError('');
+    setCode('');
+
     try {
       await forgotPassword(email);
       setSeconds(RESEND_SECONDS);
     } catch (err) {
-      setServerError(getServerError(err, 'Не вдалося надіслати код'));
+      setServerError(
+        getServerError(err, 'Не вдалося надіслати код'),
+      );
     }
   };
 
   const handlePasswordSubmit = async (event) => {
     event.preventDefault();
+
     const nextErrors = {};
 
     if (password.length < 8 || !/\d/.test(password)) {
-      nextErrors.password = 'Пароль має містити щонайменше 8 символів та одну цифру';
+      nextErrors.password =
+        'Пароль має містити щонайменше 8 символів та одну цифру';
     }
+
     if (confirmPassword !== password) {
       nextErrors.confirmPassword = 'Паролі не співпадають';
     }
@@ -78,7 +94,9 @@ export default function ResetPasswordPage() {
       await resetPassword(email, code, password);
       setStep('success');
     } catch (err) {
-      setServerError(getServerError(err, 'Не вдалося змінити пароль'));
+      setServerError(
+        getServerError(err, 'Не вдалося змінити пароль'),
+      );
     } finally {
       setSending(false);
     }
@@ -90,6 +108,7 @@ export default function ResetPasswordPage() {
         <h1 className={styles.title} style={{ textAlign: 'center' }}>
           Пароль успішно змінено
         </h1>
+
         <p className={styles.successText}>
           Тепер ви можете увійти до акаунта з новим паролем
         </p>
@@ -102,7 +121,14 @@ export default function ResetPasswordPage() {
           fill="none"
           aria-hidden="true"
         >
-          <circle cx="32" cy="32" r="31" stroke="var(--color-success)" strokeWidth="2" />
+          <circle
+            cx="32"
+            cy="32"
+            r="31"
+            stroke="var(--color-success)"
+            strokeWidth="2"
+          />
+
           <path
             d="M20 33l8 8 16-17"
             stroke="var(--color-success)"
@@ -115,6 +141,7 @@ export default function ResetPasswordPage() {
         <Link to="/login" className={styles.submit}>
           Перейти до входу
         </Link>
+
         <Link to="/" className={styles.mutedLink}>
           Повернутися до головної
         </Link>
@@ -126,15 +153,21 @@ export default function ResetPasswordPage() {
     return (
       <div className={styles.card}>
         <h1 className={styles.title}>Створіть новий пароль</h1>
+
         <p className={styles.subtitle}>
           Придумайте новий пароль для свого акаунта MERYDIAN
         </p>
 
-        <form className={styles.form} onSubmit={handlePasswordSubmit} noValidate>
+        <form
+          className={styles.form}
+          onSubmit={handlePasswordSubmit}
+          noValidate
+        >
           <div className={styles.field}>
             <label htmlFor="reset-password" className={styles.label}>
               Новий пароль
             </label>
+
             <input
               id="reset-password"
               type="password"
@@ -143,42 +176,68 @@ export default function ResetPasswordPage() {
               value={password}
               onChange={(event) => {
                 setPassword(event.target.value);
-                if (errors.password) setErrors((prev) => ({ ...prev, password: '' }));
+
+                if (errors.password) {
+                  setErrors((prev) => ({
+                    ...prev,
+                    password: '',
+                  }));
+                }
               }}
               autoComplete="new-password"
             />
-            {errors.password && <p className={styles.error}>{errors.password}</p>}
+
+            {errors.password && (
+              <p className={styles.error}>{errors.password}</p>
+            )}
           </div>
 
           <div className={styles.field}>
             <label htmlFor="reset-confirm" className={styles.label}>
               Підтвердження нового пароля
             </label>
+
             <input
               id="reset-confirm"
               type="password"
-              className={errors.confirmPassword ? styles.inputError : styles.input}
+              className={
+                errors.confirmPassword ? styles.inputError : styles.input
+              }
               placeholder="Повторіть новий пароль"
               value={confirmPassword}
               onChange={(event) => {
                 setConfirmPassword(event.target.value);
+
                 if (errors.confirmPassword) {
-                  setErrors((prev) => ({ ...prev, confirmPassword: '' }));
+                  setErrors((prev) => ({
+                    ...prev,
+                    confirmPassword: '',
+                  }));
                 }
               }}
               autoComplete="new-password"
             />
+
             {errors.confirmPassword && (
-              <p className={styles.error}>{errors.confirmPassword}</p>
+              <p className={styles.error}>
+                {errors.confirmPassword}
+              </p>
             )}
+
             <p className={styles.hint} style={{ textAlign: 'left' }}>
               Щонайменше 8 символів та одна цифра
             </p>
           </div>
 
-          {serverError && <p className={styles.serverError}>{serverError}</p>}
+          {serverError && (
+            <p className={styles.serverError}>{serverError}</p>
+          )}
 
-          <button type="submit" className={styles.submit} disabled={sending}>
+          <button
+            type="submit"
+            className={styles.submit}
+            disabled={sending}
+          >
             {sending ? 'Зачекайте...' : 'Зберегти новий пароль'}
           </button>
 
@@ -200,7 +259,10 @@ export default function ResetPasswordPage() {
   return (
     <div className={styles.card}>
       <h1 className={styles.title}>Підтвердження особи</h1>
-      <p className={styles.subtitle}>Ми надіслали код відновлення на {email}</p>
+
+      <p className={styles.subtitle}>
+        Ми надіслали код відновлення на {email}
+      </p>
 
       <form className={styles.form} onSubmit={handleCodeSubmit} noValidate>
         <CodeInput
@@ -212,7 +274,9 @@ export default function ResetPasswordPage() {
           hasError={Boolean(codeError || serverError)}
         />
 
-        <p className={styles.hint}>Введіть код із 6 цифр. Код дійсний протягом 15 хвилин</p>
+        <p className={styles.hint}>
+          Введіть код із 6 цифр. Код дійсний протягом 10 хвилин
+        </p>
 
         <button
           type="button"
@@ -225,8 +289,13 @@ export default function ResetPasswordPage() {
             : 'Надіслати код повторно'}
         </button>
 
-        {codeError && <p className={styles.serverError}>{codeError}</p>}
-        {serverError && <p className={styles.serverError}>{serverError}</p>}
+        {codeError && (
+          <p className={styles.serverError}>{codeError}</p>
+        )}
+
+        {serverError && (
+          <p className={styles.serverError}>{serverError}</p>
+        )}
 
         <button type="submit" className={styles.submit}>
           Підтвердити код

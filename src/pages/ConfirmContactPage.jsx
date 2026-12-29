@@ -10,12 +10,16 @@ const RESEND_SECONDS = 30;
 export default function ConfirmContactPage() {
   const location = useLocation();
   const navigate = useNavigate();
+
   const { confirmContact, resendCode } = useAuth();
+
   const contact = location.state?.contact;
   const resendNow = Boolean(location.state?.resendNow);
 
   const [code, setCode] = useState('');
-  const [seconds, setSeconds] = useState(resendNow ? 0 : RESEND_SECONDS);
+  const [seconds, setSeconds] = useState(
+    resendNow ? 0 : RESEND_SECONDS,
+  );
   const [codeSent, setCodeSent] = useState(!resendNow);
   const [error, setError] = useState(location.state?.notice || '');
   const [invalid, setInvalid] = useState(false);
@@ -23,7 +27,12 @@ export default function ConfirmContactPage() {
 
   useEffect(() => {
     if (seconds === 0) return;
-    const timer = setTimeout(() => setSeconds((value) => value - 1), 1000);
+
+    const timer = setTimeout(
+      () => setSeconds((value) => value - 1),
+      1000,
+    );
+
     return () => clearTimeout(timer);
   }, [seconds]);
 
@@ -33,17 +42,23 @@ export default function ConfirmContactPage() {
 
   const handleSubmit = async (event) => {
     event.preventDefault();
+
     if (!/^\d{6}$/.test(code)) {
       setInvalid(true);
       setError('Введіть усі 6 цифр коду');
       return;
     }
+
     setInvalid(false);
     setError('');
     setSending(true);
+
     try {
       await confirmContact(contact, code);
-      navigate('/register/success', { replace: true });
+
+      navigate('/register/success', {
+        replace: true,
+      });
     } catch (err) {
       setInvalid(true);
       setError(getServerError(err, 'Невірний код'));
@@ -54,6 +69,9 @@ export default function ConfirmContactPage() {
 
   const handleResend = async () => {
     setError('');
+    setCode('');
+    setInvalid(false);
+
     try {
       await resendCode(contact);
       setCodeSent(true);
@@ -66,6 +84,7 @@ export default function ConfirmContactPage() {
   return (
     <div className={styles.card}>
       <h1 className={styles.title}>Підтвердження пошти</h1>
+
       <p className={styles.subtitle}>
         {codeSent
           ? `Ми надіслали 6-значний код на ${contact}`
@@ -73,9 +92,19 @@ export default function ConfirmContactPage() {
       </p>
 
       <form className={styles.form} onSubmit={handleSubmit} noValidate>
-        <CodeInput value={code} onChange={setCode} hasError={invalid} />
+        <CodeInput
+          value={code}
+          onChange={(value) => {
+            setCode(value);
+            setInvalid(false);
+            setError('');
+          }}
+          hasError={invalid}
+        />
 
-        <p className={styles.hint}>Введіть код із 6 цифр. Код дійсний протягом 15 хвилин</p>
+        <p className={styles.hint}>
+          Введіть код із 6 цифр. Код дійсний протягом 10 хвилин
+        </p>
 
         <button
           type="button"
@@ -94,7 +123,11 @@ export default function ConfirmContactPage() {
           </p>
         )}
 
-        <button type="submit" className={styles.submit} disabled={sending}>
+        <button
+          type="submit"
+          className={styles.submit}
+          disabled={sending}
+        >
           {sending ? 'Зачекайте...' : 'Підтвердити'}
         </button>
       </form>
