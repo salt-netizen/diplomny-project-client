@@ -6,6 +6,7 @@ import HomePage from './pages/HomePage.jsx';
 import SearchPage from './pages/SearchPage.jsx';
 import StaysPage from './pages/StaysPage.jsx';
 import PropertyPage from './pages/PropertyPage.jsx';
+import PropertyReviewsPage from './pages/PropertyReviewsPage.jsx';
 import TourPage from './pages/TourPage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
 import RegisterPage from './pages/RegisterPage.jsx';
@@ -37,6 +38,7 @@ export default function App() {
         <Route path="/search" element={<SearchPage />} />
         <Route path="/stays" element={<StaysPage />} />
         <Route path="/property/:id" element={<PropertyPage />} />
+        <Route path="/property/:id/reviews" element={<PropertyReviewsPage />} />
         <Route path="/tour/:id" element={<TourPage />} />
 
       <Route element={<ProtectedRoute />}>
