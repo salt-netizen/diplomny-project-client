@@ -1,15 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { getCities, getTours } from '../api/tours.js';
-import { formatPrice } from '../api/tourBookings.js';
+import DatePicker, { registerLocale } from 'react-datepicker';
+import { format } from 'date-fns';
+import { uk } from 'date-fns/locale';
+import { getCities } from '../api/tours.js';
+import { getPlaceholderGradient, getProperties } from '../api/properties.js';
+import { countries, getCountryName } from '../data/countries.js';
 import styles from './HomePage.module.css';
 
-const cityGradients = [
-  'linear-gradient(135deg, #7aa7d9, #e7b5d0)',
-  'linear-gradient(135deg, #54b7c4, #e6deba)',
-  'linear-gradient(135deg, #8b8ad1, #f2c1b6)',
-  'linear-gradient(135deg, #5f9ea0, #b7d7c7)',
-];
+registerLocale('uk', uk);
 
 const guestOptions = [1, 2, 3, 4, 5, 6];
 
@@ -19,15 +18,15 @@ function guestsLabel(count) {
   return `${count} гостей`;
 }
 
-function Icon({ children }) {
+function Icon({ size = 38, width = 1.8, children }) {
   return (
     <svg
-      width="26"
-      height="26"
+      width={size}
+      height={size}
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth="1.6"
+      strokeWidth={width}
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
@@ -37,54 +36,26 @@ function Icon({ children }) {
   );
 }
 
-function ArrowIcon() {
-  return (
-    <svg
-      width="16"
-      height="16"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.4"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M5 12h14M13 6l6 6-6 6" />
-    </svg>
-  );
-}
-
 const benefits = [
   {
     title: 'Безкоштовне скасування',
     text: 'Позначка на кожному варіанті, де плани можна змінити без доплат',
     icon: (
-      <Icon>
-        <rect x="3" y="5" width="18" height="16" rx="3" />
-        <path d="M8 3v4M16 3v4M3 10h18M9 15l2 2 4-4" />
-      </Icon>
+      <path d="M8 2v4M16 2v4M3 9h18M5 4h14a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM8.5 14.5l2.5 2.5 4.5-4.5" />
     ),
   },
   {
     title: 'Оцінки справжніх гостей',
     text: 'Відгуки залишають лише ті, хто вже жив у помешканні',
     icon: (
-      <Icon>
-        <path d="M4 5h16v11H9l-5 4z" />
-        <path d="M12 8l1 2 2 .3-1.5 1.4.4 2-1.9-1-1.9 1 .4-2L9 10.3 11 10z" />
-      </Icon>
+      <path d="M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-8l-5 4v-4H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM12 6.2l1.3 2.7 3 .4-2.2 2.1.5 3-2.6-1.4-2.6 1.4.5-3-2.2-2.1 3-.4z" />
     ),
   },
   {
     title: 'Ціна в гривнях',
     text: 'Підсумкова сума без прихованих зборів одразу в результатах пошуку',
     icon: (
-      <Icon>
-        <rect x="3" y="6" width="18" height="12" rx="3" />
-        <circle cx="12" cy="12" r="2.5" />
-        <path d="M6 12h.01M18 12h.01" />
-      </Icon>
+      <path d="M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM2 9.5h20M12 11a2.8 2.8 0 1 1 0 5.6 2.8 2.8 0 0 1 0-5.6zM5.5 14h.01M18.5 14h.01" />
     ),
   },
 ];
@@ -92,13 +63,11 @@ const benefits = [
 export default function HomePage() {
   const navigate = useNavigate();
   const [cities, setCities] = useState([]);
-  const [tours, setTours] = useState([]);
+  const [hotels, setHotels] = useState([]);
   const [where, setWhere] = useState('');
-  const [checkIn, setCheckIn] = useState('');
-  const [checkOut, setCheckOut] = useState('');
+  const [dates, setDates] = useState([null, null]);
   const [guests, setGuests] = useState('2');
-
-  const today = new Date().toISOString().slice(0, 10);
+  const [checkIn, checkOut] = dates;
 
   useEffect(() => {
     let active = true;
@@ -109,9 +78,9 @@ export default function HomePage() {
       })
       .catch(() => {});
 
-    getTours()
+    getProperties()
       .then((data) => {
-        if (active) setTours(data);
+        if (active) setHotels(data);
       })
       .catch(() => {});
 
@@ -121,110 +90,158 @@ export default function HomePage() {
   }, []);
 
   const recommended = useMemo(
-    () =>
-      [...tours]
-        .sort((a, b) => Number(b.rating || 0) - Number(a.rating || 0))
-        .slice(0, 6),
-    [tours],
+    () => [...hotels].sort((a, b) => b.rating - a.rating).slice(0, 6),
+    [hotels],
   );
+
+  const kyivPhoto = cities.find((city) => city.name === 'Київ')?.imageUrl;
 
   const handleSubmit = (event) => {
     event.preventDefault();
     const params = new URLSearchParams();
     if (where.trim()) params.set('query', where.trim());
-    if (checkIn) params.set('checkIn', checkIn);
-    if (checkOut) params.set('checkOut', checkOut);
+    if (checkIn && checkOut) {
+      params.set('checkIn', format(checkIn, 'yyyy-MM-dd'));
+      params.set('checkOut', format(checkOut, 'yyyy-MM-dd'));
+    }
     params.set('guests', guests);
     navigate(`/stays?${params.toString()}`);
   };
 
   return (
-    <div className={styles.page}>
-      <section className={`container ${styles.hero}`}>
+    <div className={`container ${styles.page}`}>
+      <div className={styles.intro}>
         <h1 className={styles.title}>Знайдіть місце для наступної подорожі</h1>
-        <p className={styles.subtitle}>Готелі, апартаменти й затишні будинки</p>
+        <p className={styles.subtitle}>
+          Готелі, апартаменти й затишні будинки
+          <span className={styles.subtitleMore}>
+            {' '}
+            з оцінками справжніх гостей і чесною ціною в гривнях
+          </span>
+        </p>
+      </div>
 
-        <div className={styles.heroMedia}>
-          <form className={styles.search} onSubmit={handleSubmit}>
-            <div className={styles.field}>
-              <label htmlFor="home-where" className={styles.label}>
-                Куди
-              </label>
-              <input
-                id="home-where"
-                type="text"
-                className={styles.input}
-                placeholder="Місто, регіон або готель"
-                value={where}
-                onChange={(e) => setWhere(e.target.value)}
-              />
-            </div>
+      <section className={styles.hero}>
+        <form className={styles.search} onSubmit={handleSubmit}>
+          <div className={styles.field}>
+            <label htmlFor="home-where" className={styles.label}>
+              Куди
+            </label>
+            <input
+              id="home-where"
+              type="text"
+              className={styles.input}
+              placeholder="Місто, регіон або готель"
+              value={where}
+              onChange={(event) => setWhere(event.target.value)}
+            />
+          </div>
 
-            <div className={styles.field}>
-              <span className={styles.label}>Дати</span>
-              <div className={styles.dates}>
-                <input
-                  type="date"
-                  className={styles.input}
-                  aria-label="Заїзд"
-                  min={today}
-                  value={checkIn}
-                  onChange={(e) => setCheckIn(e.target.value)}
-                />
-                <input
-                  type="date"
-                  className={styles.input}
-                  aria-label="Виїзд"
-                  min={checkIn || today}
-                  value={checkOut}
-                  onChange={(e) => setCheckOut(e.target.value)}
-                />
-              </div>
-            </div>
+          <div className={styles.field}>
+            <label htmlFor="home-dates" className={styles.label}>
+              Дати
+            </label>
+            <DatePicker
+              id="home-dates"
+              locale="uk"
+              dateFormat="dd.MM.yyyy"
+              selectsRange
+              startDate={checkIn}
+              endDate={checkOut}
+              minDate={new Date()}
+              onChange={setDates}
+              placeholderText="Заїзд - виїзд"
+              autoComplete="off"
+              className={styles.input}
+              wrapperClassName={styles.dateWrapper}
+              popperClassName={styles.datePopper}
+            />
+          </div>
 
-            <div className={styles.field}>
-              <label htmlFor="home-guests" className={styles.label}>
-                Гості
-              </label>
-              <select
-                id="home-guests"
-                className={styles.input}
-                value={guests}
-                onChange={(e) => setGuests(e.target.value)}
+          <div className={styles.field}>
+            <label htmlFor="home-guests" className={styles.label}>
+              Гості
+            </label>
+            <select
+              id="home-guests"
+              className={`${styles.input} ${styles.select}`}
+              value={guests}
+              onChange={(event) => setGuests(event.target.value)}
+            >
+              {guestOptions.map((count) => (
+                <option key={count} value={count}>
+                  {guestsLabel(count)}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <button type="submit" className={styles.submit}>
+            Знайти житло
+          </button>
+        </form>
+      </section>
+
+      <section className={styles.section}>
+        <div className={styles.sectionHead}>
+          <h2 className={styles.sectionTitle}>Де бажаєте зупинитися?</h2>
+          <Link to="/stays" className={styles.allLink}>
+            Усі напрями →
+          </Link>
+        </div>
+
+        <div className={`${styles.row} ${styles.countries}`}>
+          {countries.map((country) => {
+            const photo = country.photo || kyivPhoto;
+
+            return (
+              <Link
+                key={country.code}
+                to={`/stays?country=${country.code}`}
+                className={styles.country}
               >
-                {guestOptions.map((count) => (
-                  <option key={count} value={count}>
-                    {guestsLabel(count)}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <button type="submit" className={styles.submit}>
-              Знайти житло
-            </button>
-          </form>
+                {photo && <img src={photo} alt="" className={styles.photo} />}
+                <span className={styles.countryInfo}>
+                  <span className={styles.countryName}>{country.name}</span>
+                  <span className={styles.countryCities}>{country.cities}</span>
+                </span>
+                <span className={styles.arrow}>
+                  <Icon size={26} width={2}>
+                    <path d="M4 12h16M13 5l7 7-7 7" />
+                  </Icon>
+                </span>
+              </Link>
+            );
+          })}
         </div>
       </section>
 
-      {cities.length > 0 && (
-        <section className={`container ${styles.section}`}>
-          <h2 className={styles.sectionTitle}>Де бажаєте зупинитися?</h2>
-          <div className={`${styles.scrollRow} ${styles.cities}`}>
-            {cities.map((city, index) => (
-              <Link
-                key={city.id}
-                to={`/stays?cityId=${city.id}`}
-                className={styles.cityCard}
-                  style={{
-                    background: city.imageUrl
-                    ? `linear-gradient(180deg, rgba(36, 35, 74, 0) 45%, rgba(36, 35, 74, 0.45) 100%), url(${city.imageUrl}) center / cover`
-                    : cityGradients[index % cityGradients.length],
-                }}
-              >
-                <span className={styles.cityName}>{city.name}</span>
-                <span className={styles.arrow}>
-                  <ArrowIcon />
+      {recommended.length > 0 && (
+        <section className={styles.section}>
+          <h2 className={styles.sectionTitle}>Рекомендації від гостей</h2>
+
+          <div className={`${styles.row} ${styles.hotels}`}>
+            {recommended.map((hotel) => (
+              <Link key={hotel.id} to={`/property/${hotel.id}`} className={styles.hotel}>
+                <span
+                  className={styles.hotelMedia}
+                  style={{ background: getPlaceholderGradient(hotel.id) }}
+                >
+                  {hotel.mainPhoto && <img src={hotel.mainPhoto} alt="" className={styles.photo} />}
+                  {hotel.rating > 0 && (
+                    <span className={styles.rating}>
+                      ★ {hotel.rating.toFixed(1).replace('.', ',')}
+                    </span>
+                  )}
+                </span>
+                <span className={styles.hotelTop}>
+                  <span className={styles.hotelName}>{hotel.name}</span>
+                  <span className={styles.hotelPrice}>
+                    від UAH {hotel.minPricePerNight.toLocaleString('uk-UA')} / ніч
+                  </span>
+                </span>
+                <span className={styles.hotelCity}>
+                  {hotel.cityName}, {getCountryName(hotel.country)}
                 </span>
               </Link>
             ))}
@@ -232,51 +249,16 @@ export default function HomePage() {
         </section>
       )}
 
-      {recommended.length > 0 && (
-        <section className={`container ${styles.section}`}>
-          <h2 className={styles.sectionTitle}>Рекомендації від гостей</h2>
-          <div className={`${styles.scrollRow} ${styles.recommended}`}>
-            {recommended.map((tour) => {
-              const photo = tour.photos?.find((p) => p.isMain)?.url || tour.photos?.[0]?.url;
-              const rating = Number(tour.rating);
-
-              return (
-                <Link key={tour.id} to={`/tour/${tour.id}`} className={styles.tourCard}>
-                  <div className={styles.tourMedia}>
-                    {photo ? <img src={photo} alt={tour.name} /> : <span>{tour.city?.name}</span>}
-                    {rating > 0 && (
-                      <span className={styles.rating}>
-                        ★ {rating.toFixed(1).replace('.', ',')}
-                      </span>
-                    )}
-                    <span className={`${styles.arrow} ${styles.tourArrow}`}>
-                      <ArrowIcon />
-                    </span>
-                  </div>
-                  <div className={styles.tourInfo}>
-                    <div>
-                      <h3 className={styles.tourName}>{tour.name}</h3>
-                      {tour.city?.name && <p className={styles.tourCity}>{tour.city.name}</p>}
-                    </div>
-                    <p className={styles.tourPrice}>від {formatPrice(tour.pricePerPerson)}</p>
-                  </div>
-                </Link>
-              );
-            })}
+      <section className={styles.benefits}>
+        {benefits.map((item) => (
+          <div key={item.title}>
+            <span className={styles.benefitIcon}>
+              <Icon>{item.icon}</Icon>
+            </span>
+            <h3 className={styles.benefitTitle}>{item.title}</h3>
+            <p className={styles.benefitText}>{item.text}</p>
           </div>
-        </section>
-      )}
-
-      <section className={`container ${styles.section}`}>
-        <div className={styles.benefits}>
-          {benefits.map((item) => (
-            <div key={item.title} className={styles.benefit}>
-              <span className={styles.benefitIcon}>{item.icon}</span>
-              <h3 className={styles.benefitTitle}>{item.title}</h3>
-              <p className={styles.benefitText}>{item.text}</p>
-            </div>
-          ))}
-        </div>
+        ))}
       </section>
     </div>
   );
