@@ -519,3 +519,33 @@
     height: 22px;
   }
 }
+
+ .select {
+  color: var(--color-placeholder);
+}
+
+.select option {
+  color: var(--color-text);
+}
+
+@media (min-width: 1200px) {
+  .input,
+  .submit {
+    border-radius: var(--radius);
+  }
+
+  .select {
+    padding-right: 40px;
+    background-position: right 18px center;
+  }
+}
+
+@media (min-width: 1200px) and (max-width: 1399px) {
+  .input {
+    padding-left: 22px;
+  }
+
+  .label {
+    left: 22px;
+  }
+}
