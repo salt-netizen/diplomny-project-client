@@ -20,7 +20,6 @@ const mobileMenu = [
   { to: '/owner', label: 'Огляд', end: true },
   { to: '/owner/properties', label: "Об'єкти" },
   { to: '/owner/calendar', label: 'Календар' },
-  { to: '/owner/settings', label: 'Меню' },
 ];
 
 const sections = {

@@ -1,7 +1,25 @@
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
 import Avatar from './Avatar.jsx';
+import MobileTabs from './MobileTabs.jsx';
+import './tokens.css';
 import styles from './CabinetLayout.module.css';
+
+/* Email переносимо лише перед «@», щоб не рвати його посеред слова */
+function DisplayName({ name }) {
+  const at = typeof name === 'string' ? name.indexOf('@') : -1;
+
+  if (at < 1) {
+    return <p className={styles.name}>{name}</p>;
+  }
+
+  return (
+    <p className={styles.name} title={name}>
+      <span className={styles.namePart}>{name.slice(0, at)}</span>
+      <span className={styles.namePart}>{name.slice(at)}</span>
+    </p>
+  );
+}
 
 export default function CabinetLayout({
   title,
@@ -35,8 +53,8 @@ export default function CabinetLayout({
         <aside className={styles.sidebar}>
           <div className={styles.profile}>
             <Avatar user={user} />
-            <div>
-              <p className={styles.name}>{name}</p>
+            <div className={styles.identity}>
+              <DisplayName name={name} />
               <p className={styles.caption}>{caption}</p>
             </div>
           </div>
@@ -72,18 +90,7 @@ export default function CabinetLayout({
         <div className={styles.content}>{children}</div>
       </div>
 
-      <nav className={styles.bottomMenu}>
-        {mobileMenu.map((item) => (
-          <NavLink
-            key={item.label}
-            to={item.to}
-            end={item.end}
-            className={({ isActive }) => (isActive ? styles.bottomActive : '')}
-          >
-            {item.label}
-          </NavLink>
-        ))}
-      </nav>
+      <MobileTabs items={mobileMenu} menu={menu} onLogout={isAuth ? handleLogout : undefined} />
     </div>
   );
 }

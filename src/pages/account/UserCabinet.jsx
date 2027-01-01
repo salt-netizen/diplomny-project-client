@@ -31,7 +31,8 @@ const toMenu = (labelKey) =>
   }));
 
 const menu = toMenu('label');
-const mobileMenu = toMenu('short');
+const tabPaths = ['/account', '/account/bookings', '/account/favorites', '/account/profile'];
+const mobileMenu = toMenu('short').filter((item) => tabPaths.includes(item.to));
 
 export default function UserCabinet() {
   const { user } = useAuth();
