@@ -1,0 +1,18 @@
+/* Значення каркаса кабінету з макета Figma (кадри 1:127, 2:261, 208:3239) */
+:root {
+  --cab-text: var(--color-text);
+  --cab-line: var(--color-line);
+  --cab-surface: var(--color-surface);
+  --cab-highlight: var(--color-highlight);
+  --cab-muted: var(--color-placeholder);
+  --cab-danger: #c0475a;
+  --cab-overlay: rgb(36 35 74 / 60%);
+
+  --cab-radius-panel: 25px;
+  --cab-radius-card: 30px;
+  --cab-radius-modal: var(--radius);
+
+  --cab-control-height: 56px;
+  --cab-control-height-sm: 40px;
+  --cab-field-height: 55px;
+}

@@ -1,28 +1,28 @@
 .panel {
-  padding: 24px;
+  padding: 23px;
   background: var(--color-bg);
-  border: 1px solid var(--color-line);
-  border-radius: 12px;
+  border: 1px solid var(--cab-line);
+  border-radius: var(--cab-radius-panel);
 }
 
 .title {
   margin: 0 0 24px;
-  padding-bottom: 20px;
-  border-bottom: 1px solid var(--color-line);
-  font-size: 1.375rem;
-  font-weight: 600;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--cab-line);
+  font-size: 1.3125rem;
+  font-weight: 700;
   line-height: 1.3;
-  color: var(--color-text);
+  color: var(--cab-text);
 }
 
 @media (max-width: 767px) {
   .panel {
-    padding: 20px 16px;
+    padding: 20px 15px;
   }
 
   .title {
-    margin-bottom: 8px;
-    padding-bottom: 18px;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
     font-size: 1.25rem;
   }
 }

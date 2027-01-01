@@ -1,27 +1,28 @@
 .row {
-  padding: 16px 0;
-  border-bottom: 1px solid var(--color-line);
+  padding: 12px 0;
+  border-bottom: 1px solid var(--cab-line);
+  color: var(--cab-text);
 }
 
 .title {
   margin: 0;
-  font-size: 1rem;
-  font-weight: 600;
-  color: var(--color-text);
+  font-family: var(--font-title);
+  font-size: 0.9375rem;
+  font-weight: 700;
 }
 
 .text {
-  margin: 6px 0 0;
+  margin: 4px 0 0;
   font-size: 0.875rem;
-  color: var(--color-text-muted);
 }
 
 .action {
   display: inline-block;
-  margin-top: 8px;
-  font-size: 0.8125rem;
+  margin-top: 6px;
+  font-family: var(--font-title);
+  font-size: 0.75rem;
   font-weight: 700;
-  color: var(--color-text);
+  color: var(--cab-text);
 }
 
 a.action:hover {

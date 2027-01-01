@@ -1,7 +1,8 @@
 import { useEffect, useRef } from 'react';
+import './tokens.css';
 import styles from './Modal.module.css';
 
-export default function Modal({ title, onClose, children }) {
+export default function Modal({ title, onClose, actions, children }) {
   const dialogRef = useRef(null);
   const closeRef = useRef(onClose);
 
@@ -44,6 +45,7 @@ export default function Modal({ title, onClose, children }) {
           </button>
         </div>
         {children}
+        {actions && <div className={styles.actions}>{actions}</div>}
       </div>
     </div>
   );

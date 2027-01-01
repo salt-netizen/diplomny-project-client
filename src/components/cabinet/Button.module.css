@@ -1,0 +1,64 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--cab-control-height);
+  padding: 8px 32px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-title);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+  cursor: pointer;
+}
+
+.sm {
+  min-height: var(--cab-control-height-sm);
+  padding: 6px 20px;
+  font-size: 0.875rem;
+}
+
+.primary {
+  background: var(--cab-text);
+  color: var(--color-on-primary);
+}
+
+.primary:hover:not(:disabled) {
+  background: var(--color-primary-hover);
+}
+
+.secondary {
+  background: var(--color-bg);
+  border-color: var(--cab-line);
+  color: var(--cab-text);
+}
+
+.secondary:hover:not(:disabled) {
+  background: var(--cab-surface);
+}
+
+.danger {
+  background: var(--color-bg);
+  border-color: var(--cab-danger);
+  color: var(--cab-danger);
+}
+
+.danger:hover:not(:disabled) {
+  background: rgb(192 71 90 / 8%);
+}
+
+.link {
+  min-height: 0;
+  padding: 4px 0;
+  background: none;
+  color: var(--cab-text);
+  text-decoration: underline;
+}
+
+.button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
